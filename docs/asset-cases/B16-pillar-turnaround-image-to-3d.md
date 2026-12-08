@@ -1,41 +1,67 @@
-# 實戰紀錄 — B16 柱子三視圖重建:FRONT plate → 3/4 深度視圖(concept→3D turnaround)
+# 實戰紀錄 — B16 哥德地城資產組:柱子三視圖重建 + 摳圖 + 去光鎖色(柱子 → 窗戶)
 
-> 把一張【正視 FRONT plate】的石柱 / 火把柱,重建成帶正確厚度的【3/4 視角】,
-> 供 image-to-3D / 高模重建參考。
-> 對應工作流:`ai-media-generator`(concept→3D / 三視圖重建);**承 B15 對話串**(火把柱 / 石柱模組)。
-> 平台:Nano Banana(edit / I2I)/ Leonardo Image2Image(Creativity 低、Enhance·Style = None)。
-> 前置:[A5](A5-castle-turnaround-image-to-3d.md)(道具三視圖重建雙軌)、
-> [B6](B6-three-camera-pipeline.md)(相機解耦)。
+> 一條龍把一組哥德地城資產做成 3D/PBR 可用素材:
+> **柱子正視 → 3/4 三視圖重建(concept→3D)** → **場景就地摳圖(保光影軌)** →
+> **去光 + 鎖「柱子母色票」出 de-lit albedo**(供 image-to-3D / PBR 重打光)。
+> 以**柱子**當全組的**母色票錨**,把骷髏 / 骷髏龕 / 窗框全部收斂成同一套石色。
+> 對應工作流:`ai-media-generator`(concept→3D)+ [`asset-cutout`](../../.claude/skills/asset-cutout) +
+> [SOP 去光→PBR](SOP-ai-delight-pbr.md)。**承 B15 對話串**(火把柱 / 石柱模組);B14/B15 編號留給該串。
+> 平台:Nano Banana(edit / I2I)/ Leonardo Image2Image(**Creativity 最低 ~0.2、Enhance·Style = None**)。
 
-**🔑 關鍵字:** `B16`、`拆掉這張概念圖`、`concept→3D`、`三視圖重建`、`turnaround`、
-`3/4 視角`、`像圖2有深度`、`柱子重建`、`FRONT plate → 3/4`
+**🔑 關鍵字:** `B16`、`拆掉這張概念圖`、`concept→3D`、`三視圖重建`、`turnaround`、`3/4 視角`、
+`像圖2有深度`、`雕像獨立`、`窗框獨立`、`de-lit`、`去光`、`鎖色票`、`柱子母色票`
 
-**狀態:🚧 草稿(2026-12-08 建檔)** —— 核心方法 + 逐字 prompt(螢幕截斷前段)已收;
-**待補:截斷後的 prompt 原文、成品三圖、踩坑細節**。
-此案原在 **B15 對話串**(火把柱 / 石柱模組)進行,因誤發他串,故另建 B16 收錄;
-B14 / B15 的編號留給該串。
+**狀態:🟡 進行中(2026-12-08)** —— 摳圖 + 去光鎖色**三件實跑驗證**(骷髏 ✅ / 骷髏龕 ⚠️ / 窗框 ⚠️);
+3/4 三視圖重建逐字 prompt **螢幕截斷**待補尾段。詳見各段。
 
-> 📖 **本檔結構:** 核心方法(拿了就用)→ 逐字 prompt → 踩坑 → 成品圖。
+> 📖 **本檔結構:** 總覽 → 一頁速查 → **Part A** 柱子三視圖重建 → **Part B** 場景摳圖 →
+> **Part C** 去光鎖色 → 踩坑總整理 → 待補。
 
 ---
 
+## 資產組總覽(柱子 → 窗戶)
+
+| 資產 | 來源 | 摳圖(保光影) | 去光鎖色(de-lit albedo) | 狀態 |
+|---|---|---|---|---|
+| **柱子(火把柱)** | 母本 | — | 母色票錨 `#4D443A` | ✅ |
+| **骷髏雕** | 地城場景 | `b16-skull-extracted` | `b16-skull-delit`(68 慘敗→69 修好) | ✅ |
+| **骷髏龕(拱框+骷髏+底座)** | 地城場景 | `b16-shrine-extracted` | `b16-shrine-delit` | ⚠️ 可用,偏暗偏暖 |
+| **哥德窗框** | 地城場景 | `b16-window-extracted` | `b16-window-delit` | ⚠️ 左右方向光待抹平 |
+
+![柱子母本](images/b16-pillar-master.jpg)
+
+---
+
+## 🧭 一頁速查(症狀 → 解法)
+
+| 症狀 | 解法 | 段落 |
+|---|---|---|
+| 3/4 重建「吃到參考柱的尖角/樣式」 | 雙圖解耦:IMAGE 2 `ONLY ... camera angle and depth. Ignore its design` | A |
+| 3/4 重建太矮太胖 | 深度鎖(側面寬≈正面×2)+ 相機近眼平 + `identical heights / tall and slender` | A |
+| 摳圖背景自動補場景 / 對稱化 | **逐項點名刪**(列點 > 泛詞);頑固用**紅框定位** | B |
+| 去光後變**一塊扁平灰、紋理全失**(68) | `do NOT flatten / redraw as vector` + **保 texture/relief** + **有範圍色票** + **creativity 0.2**(69) | C3 |
+| 去光後色偏(太橘/太暖) | 中性化給**有範圍 HEX 色票**,不是單一灰;殘留用補刀 pass | C |
+| 整組石色不統一 | 全部鎖同一套**柱子母色票** `#4D443A`(SOP §4.3 配同場景色盤) | C1 |
+| 去光後一側比另一側亮 | 殘留方向光;補刀「even the WHOLE frame to ONE uniform tone」 | C5 |
+
+---
+
+# Part A — 柱子 3/4 三視圖重建(concept→3D turnaround)
+
 ## 核心方法:雙圖「設計 vs 相機/深度」解耦
 
-重建 3/4 視角最大的坑 = 拿另一根柱子當「深度參考」,結果**連它的設計 / 尖角 / 裝飾
-一起吃進來**(樣式漂移)。解法:把「畫成什麼樣(設計)」與「從哪看 + 多厚(相機/深度)」
-拆成兩張參考,並**明令只借其一**。
+重建 3/4 最大的坑 = 拿另一根柱子當「深度參考」,結果**連它的設計 / 尖角 / 裝飾一起吃進來**。
+解法:把「畫成什麼樣(設計)」與「從哪看 + 多厚(相機/深度)」拆成兩張參考,**明令只借其一**。
 
 | 參考 | 角色 | 只借什麼 |
 |---|---|---|
 | **IMAGE 1** | 要重建的【正視 FRONT plate】 | **唯一設計來源** — identical design / heights / details |
-| **IMAGE 2** | 另一根【不同】柱子的 3/4 視圖(綠底) | **只借相機角度 + 厚度**;`Ignore its design, spike horns and ornaments` |
+| **IMAGE 2** | 另一根【不同】柱子的 3/4(綠底) | **只借相機角度 + 厚度**;`Ignore its design, spike horns and ornaments` |
 
-**三個鎖:**
-1. **設計鎖** — 設計、高度、細節 100% 來自 IMAGE 1。
-2. **相機鎖** — 像 IMAGE 2 右半那樣旋轉約 35°(露正面 + 右側面),微俯視(看得到柱帽頂 + 火盆口)。
-3. **深度鎖(治「太扁 / 太胖」)** — 側面寬 ≈ 正面寬 × 2,厚實方塊,不是薄片。
-
----
+**三鎖:**
+1. **設計鎖** — 設計/高度/細節 100% 來自 IMAGE 1。
+2. **相機鎖** — 像 IMAGE 2 右半旋轉約 35°(露正面+右側面),微俯視(見柱帽頂+火盆口)。
+3. **深度鎖(治太扁/太胖)** — 側面寬 ≈ 正面寬 × 2,厚實方塊,不是薄片。
 
 ## 逐字 prompt(實跑原文 — 螢幕截斷前段)
 
@@ -53,33 +79,225 @@ side face, seen slightly from above so the top of the cap and the brazier rim ar
 DEPTH: the pillar is a DEEP rectangular block — its side face is about TWICE as wide as its
 front face, a thick solid block, not a
 ```
-> ⚠️ **螢幕截圖到此截斷**(`...not a`)。截斷後原文**待補**
-> (推測續接 `thin slab / flat relief`,以及可能的正交 / 背景 / 輸出比例鎖句)。
+> ⚠️ **螢幕截圖到此截斷**(`...not a`)。尾段**待補**(推測續 `thin slab / flat relief` + 可能的輸出/背景鎖句)。
+
+**截圖存證(含正視 plate / 綠底 3/4 參考 / 輸出 3/4 三縮圖 + prompt):**
+
+![3view 截圖](images/b16-3view-screenshot.png)
 
 ---
 
-## 踩坑(待補 / 整理自實作歷程)
+# Part B — 場景就地摳圖(image-grounded 保光影軌)
 
-> 以下為歷程要點,**細節與對應圖待確認補齊**:
-- **深度震盪(太矮太胖)** — 早期直接「深度照 IMAGE 2」→ 結果矮胖 + 相機太俯。
-  解法見上〈深度鎖〉+ 相機近眼平 + 硬鎖 `identical heights / tall and slender / NOT shorter or wider`。
-- **吃到參考樣式** — IMAGE 2 的尖角 / 裝飾被帶進來 → 加 `Ignore its design, spike horns and ornaments`,
-  並把 IMAGE 2 角色限縮成「只借相機 + 深度」。
-- 〔待補:其餘踩坑 / 失敗反例〕
+從同一張哥德地城場景,把**單一物件**獨立出來,**光源與構圖不動**(保光影軌,非去光)。
 
----
+## 鐵律
+- **image-grounded**:餵原圖,文字只寫「呈現方式」(視角/背景/保光),**絕不文字重述物件外觀**(會穩定漂移)。
+- **列點刪 > 泛詞**:`remove everything else` 只會執行一半 → **逐項點名**要刪的場景物件(岩漿/火盆/柱/窗/符文…)。
+- **整組件一起摳**:拱框+骷髏+底座要 `as ONE complete piece`,不然只摳到骷髏漏掉框。
+- 頑固滲漏 → **紅框定位**:`Reproduce ONLY the content inside the red outline ... Do NOT draw the red line itself.`
 
-## 成品圖(待補)
+## 逐字 prompt 模板(保光影軌)
+```text
+From the attached game-art image, extract ONLY the [ASSET] (as ONE complete piece). Keep it
+EXACTLY as-is: same pose, same angle, same position and framing, same size, same baked lighting,
+the same rim-glow and shadows, the same material and colours. Do NOT relight, do NOT re-orient,
+do NOT redraw or restyle it — only isolate it.
 
-> 📸 入庫慣例:放 `docs/asset-cases/images/`,檔名前綴 `b16-*`。
+Remove EVERYTHING else and replace it with an empty flat dark background: delete [逐項點名:
+磚牆 / 岩漿 / 火盆 / 側柱 / 窗 / 符文 / 欄杆 ...]. Keep the [ASSET] complete, centered as it is,
+nothing cropped, on a solid flat dark background.
+```
 
-| IMAGE 1 正視 plate | IMAGE 2 綠底 3/4 參考(不同柱) | 輸出 3/4 |
+## 摳圖成品(場景 → 獨立件)
+
+| 資產 | 場景來源 | 獨立件 |
 |---|---|---|
-| _待補 `b16-front-plate.*`_ | _待補 `b16-ref-3q-green.*`_ | _待補 `b16-output-3q.*`_ |
+| 骷髏雕 | ![scene](images/b16-scene-skull.jpg) | ![skull](images/b16-skull-extracted.jpg) |
+| 骷髏龕 | ![scene](images/b16-scene-shrine.jpg) | ![shrine](images/b16-shrine-extracted.jpg) |
+| 窗框(連玻璃挖空=鏤空) | ![scene](images/b16-scene-window.jpg) | ![window](images/b16-window-extracted.jpg) |
+
+> 窗框另一條要求:**不要牆也不要玻璃** → `remove the glass entirely, openings empty and hollow,
+> background shows through, ONLY carved stone frame and tracery bars remain`。
+
+---
+
+# Part C — 去光 + 鎖柱子色票(de-lit → PBR albedo)
+
+摳出的件帶著場景暖光,要放回**有暖光的引擎場景**重打光 → albedo 必須**去光 + 中性化**
+(否則暖光 × 暖 albedo = 過飽和)。全組鎖**同一套柱子母色票**,石色才統一。詳見 [SOP 去光→PBR](SOP-ai-delight-pbr.md)。
+
+## C1 母色票(從柱子抽出,= 全組目標)
+
+![色票](images/b16-palette-swatch.png)
+
+- **石材**:主色 `#4D443A`,塊面 `#332A21`–`#615549`,深縫不低於 `#241D17`,磨損高點不高於 `#746A61`(暖 taupe 灰石,R−B≈15)
+- **鐵件(骷髏)**:比石材更冷更暗 `#232120`→`#514C47`
+- **紅眼/寶石**:平光暗紅 `#6E201C`,**無 glow**(真發光留到 Step 2 emissive 貼圖,原圖先留著)
+
+## C2 去光鐵律(本案最大教訓)
+
+> **de-lit = 去光 + 保 albedo,不是壓成灰土。** 下面四條缺一就會像 68 那樣整個被重畫扁平:
+
+1. **別寫** `flat / even / uniform brightness / 單一灰` → NB 會「重畫成一塊均勻灰」把紋理全殺掉。
+2. **改寫** `shadowless, non-directional` + **明寫保留** `texture / cracks / relief / painterly material`。
+3. **明令禁扁平**:`do NOT flatten / smooth / redraw as a flat vector / cartoon / sticker`。
+4. **中性化給「有範圍的 HEX 色票」**(深縫→亮角),不是單一灰 → 保住立體明暗;**creativity 壓 0.2**(太高會整個重畫)。
+
+## C3 踩坑:68 扁平慘敗 → 69 修好(骷髏)
+
+| ❌ 68 去光慘敗(扁平向量、紋理全失) | ✅ 69 修好(保紋理 + 有範圍色票) |
+|---|---|
+| ![fail](images/b16-skull-delit-fail.png) | ![good](images/b16-skull-delit.png) |
+
+> 68 元凶:prompt 寫了 `perfectly even, flat, shadowless` + `uniform brightness` + 單一 `iron-grey`
+> → NB 當成「重畫成均勻灰色」,刻痕/石紋/立體起伏全抹掉。69 照 C2 四條改寫即修好
+> (實測:背景 `61,61,61` 純平、值域 30→131 立體在、R−B≈13 與柱子同調)。
+
+## C4 逐字 de-lit prompt
+
+**① 骷髏(69 定版 — 保紋理 + 中性鐵灰範圍):**
+```text
+From the attached image, keep the horned demon-skull carving EXACTLY as-is — every horn, ridge,
+crack, groove, the carved face and all the flame-like tendrils, and ALL of its sculpted surface
+texture and painterly material detail — unchanged. This is a DE-LIGHT, the same way the stone
+pillar was de-lit: ONLY neutralise the colour and remove the LIGHTING. Do NOT simplify, flatten,
+smooth or redraw it.
+
+Remove ONLY the lighting: the warm orange rim-light and edge-glow around the horns, tendrils and
+face; the glow and bloom around the eyes; the strong directional highlights; the cast shadows;
+and the dark vignette at the edges. Neutralise the warm orange cast to a neutral cool grey-iron
+stone (no orange, no bronze, no warm tint).
+
+CRITICAL — KEEP THE MATERIAL: this must stay a richly detailed, carved iron-stone surface with
+all its cracks, pits, grain and relief, in the SAME painterly rendering style as the source. KEEP
+the material's own light-to-dark value variation as flat ALBEDO — raised ridges and edges
+naturally lighter, deep grooves and recesses naturally darker — NOT as lighting. Use a full
+neutral range: deep recesses ~#1F2024, mid faces ~#3A3C40, raised ridges ~#55585E, worn high
+points ~#6E7177.
+
+Do NOT turn it into one uniform flat grey, do NOT redraw it as a flat vector / cartoon / sticker,
+do NOT remove the texture or the carved detail. Keep the glowing red eyes as flat matte dark red
+(no glow, no bloom). Same view, framing, position and scale. Shadowless, non-directional, neutral
+— but fully textured and detailed. Clean de-lit albedo plate for PBR / image-to-3D.
+```
+
+**② 骷髏龕(去光 + 鎖柱子石票 + 鐵骷髏偏冷):**
+```text
+From the attached image, keep the gothic skull-shrine panel EXACTLY as-is — the pointed-arch
+stone frame, the horned demon skull, the geometric engraved base panel, the diamond crest, the
+three red gems, every brick, bevel, crack and groove, and ALL of its sculpted surface texture and
+painterly material detail — unchanged. This is a DE-LIGHT, the same way the stone pillar was
+de-lit: ONLY re-colour and remove the LIGHTING. Do NOT simplify, flatten, smooth or redraw it.
+
+Remove ONLY the lighting: the warm orange rim-light and edge-glow on the arch, horns and
+carvings; the glow and bloom around the eyes and the red gems; the directional highlights; every
+cast shadow and ambient-occlusion darkening inside the arch recess, under the horns, between the
+engraved chevrons and in the brick mortar; and the dark vignette at the edges.
+
+RE-COLOUR THE STONE to match the reference pillar (it must read as the SAME stone): a neutral warm
+taupe-grey — main/average ~#4D443A, block faces ranging #332A21 to #615549, deep mortar and
+recesses no darker than #241D17, worn high points no brighter than #746A61. Apply to the whole
+stone arch frame, the brick infill and the engraved base panel. Do NOT drift to pure grey, to
+orange, or to red-brown.
+
+The horned demon skull is IRON — a neutral dark gunmetal grey, slightly cooler and darker than
+the stone (~#232120 in deep recesses to ~#514C47 on raised edges), clearly a harder metal but in
+the same set. Make the red eyes and the three red gems FLAT matte dark red (~#6E201C) with NO
+glow, NO bloom, NO light spill.
+
+CRITICAL — KEEP THE MATERIAL: everything stays richly detailed carved stone and iron with all its
+cracks, pits, grain and relief, in the SAME painterly style as the source. KEEP each material's
+own light-to-dark value variation as flat ALBEDO — raised edges lighter, deep grooves darker —
+NOT as lighting. Do NOT turn it into flat uniform colour, do NOT redraw as a flat vector / cartoon
+/ sticker, do NOT remove texture or carved detail.
+
+Same view, framing, position and scale. Shadowless, non-directional, even — but fully textured and
+detailed. Put it on a flat even neutral grey background, no vignette. Clean de-lit albedo plate
+for PBR / image-to-3D.
+```
+
+**③ 窗框(去光 + 鎖柱子石票,純石材):**
+```text
+From the attached image, keep the gothic window frame EXACTLY as-is — the pointed arch, the stone
+tracery mullions, the quatrefoil, the sill, every stone block, bevel, crack and groove, and ALL
+of its sculpted surface texture and painterly material detail — unchanged. This is a DE-LIGHT, the
+same way the stone pillar was de-lit: ONLY re-colour and remove the LIGHTING. Do NOT simplify,
+flatten, smooth or redraw it.
+
+Remove ONLY the lighting: the warm orange directional light on the LEFT side of the arch and
+tracery; the cool purple shadow on the RIGHT side; the directional highlights; every cast shadow
+and ambient-occlusion darkening inside the tracery, the openings, under the arch and the sill; and
+the dark vignette at the edges. Even the whole frame to one uniform un-lit tone, left to right.
+
+RE-COLOUR THE STONE to match the reference pillar (it must read as the SAME stone): a neutral warm
+taupe-grey — main/average ~#4D443A, block faces ranging #332A21 to #615549, deep mortar and
+recesses no darker than #241D17, worn high points no brighter than #746A61. Uniform left-to-right
+and top-to-bottom. Do NOT drift to pure grey, to orange, or to purple.
+
+CRITICAL — KEEP THE MATERIAL: it stays richly detailed carved stone with all its cracks, pits,
+grain and relief, in the SAME painterly style as the source. KEEP the stone's own light-to-dark
+value variation as flat ALBEDO — raised edges lighter, deep grooves darker — NOT as lighting. Do
+NOT turn it into flat uniform colour, do NOT redraw as a flat vector / cartoon / sticker, do NOT
+remove texture or carved detail.
+
+Keep the empty window openings as flat neutral background, no glass. Same view, framing, position
+and scale. Shadowless, non-directional, even — but fully textured and detailed. Put it on a flat
+even neutral grey background, no vignette. Clean de-lit albedo plate for PBR / image-to-3D.
+```
+
+**共用 negative:**
+```text
+warm orange glow, purple shadow, rim light, edge glow, cast shadows, ambient occlusion, vignette,
+gradient, bloom, emissive glow, orange, bronze, red-brown, sepia, warm color cast, directional
+light, flat vector, cartoon, sticker, smoothed, perspective, blurry, watermark, text
+```
+
+## C5 去光成品 + 實測數值
+
+| 骷髏龕 de-lit | 窗框 de-lit |
+|---|---|
+| ![shrine delit](images/b16-shrine-delit.webp) | ![window delit](images/b16-window-delit.webp) |
+
+**實測 QC(ImageMagick 點樣):**
+- **骷髏 69** ✅ 紋理保住、背景 `61,61,61` 純平、值域 30→131、R−B≈13(與柱子同調)。
+- **骷髏龕 72** ⚠️ 紋理 ✅、背景純平 ✅、寶石/眼 glow 壓下 ✅;但石材**偏暗偏暖**
+  (主石 50–60 < 目標 77,拱頂 R−B≈29),鐵骷髏**沒做出比石材冷**。補刀:
+  `match the reference pillar stone — lift value toward ~#4D443A, reduce warm lean, make the iron skull cooler/more neutral; keep all texture and value range.`
+- **窗框 73** ⚠️ 紋理 ✅、窗洞鏤空 ✅、背景 `31,31,31` 純平 ✅、主石 `#4D4135`≈目標 ✅;
+  但**右亮左暖**殘留方向光(右 jamb ~125 vs 左 ~28,右 R−B 到 42)。補刀:
+  ```text
+  Edit this plate: it still has a directional light — the RIGHT side is brighter and warmer than
+  the LEFT. Even the WHOLE frame to ONE uniform flat tone (main ~#4D443A): bring the bright right
+  side down to match the left, remove the right-to-left brightness-and-warmth gradient. KEEP all
+  texture and the local value variation of each block; only remove the large-scale left-right
+  gradient. Do NOT flatten the texture.
+  ```
+
+---
+
+## 🔴 踩坑總整理
+
+1. **去光扁平化(68)** — `flat/even/uniform` 字眼 + creativity 太高 → NB 整個重畫成扁平向量。
+   解法:保 texture/relief + 有範圍色票 + 禁扁平 + creativity 0.2(= C2 四條)。**本案最大教訓。**
+2. **整組石色不統一** — 各自去光會各漂各的(NB 無 seed)。解法:全部鎖同一套**柱子母色票** `#4D443A`。
+3. **去光殘留方向光** — 一側偏亮偏暖(窗框 73)。解法:補刀「even the WHOLE frame to ONE uniform tone」,只除大範圍漸層、保局部紋理。
+4. **摳圖自動補場景** — 泛詞刪不乾淨。解法:逐項點名 + 紅框定位。
+5. **3/4 重建吃樣式 / 太矮胖** — 雙圖解耦 + `Ignore its design` + 深度鎖 + 相機近眼平。
+
+## 待補(TODO)
+
+- [ ] **3/4 三視圖重建 prompt 尾段**(截圖停在 `...not a`)。
+- [ ] 骷髏龕 72、窗框 73 跑**補刀**收斂到柱子色票 → 換上定版圖。
+- [ ] 把「去光扁平化慘敗 → 修法」收進 [SOP 去光→PBR](SOP-ai-delight-pbr.md) 踩坑區(C2 四條)。
+- [ ] 全組接 **Step 2 PBR 整套貼圖**(height→normal 派生→roughness→metallic hard-mask→AO)+ emissive(紅眼/寶石,用原圖)。
+- [ ] 3/4 重建成品單張圖入庫(目前只有截圖存證)。
 
 ---
 
 ## 📌 原始需求 / 叫用詞紀錄
 
-> 使用者原話:「三視圖重建 請給我提示詞」;叫用詞「拆掉這張概念圖」「concept→3D」「三視圖重建」。
+> 使用者原話:「三視圖重建 請給我提示詞」、「我要把雕像獨立出來 不改變光源跟構圖」、「我要做 de-lit」、
+> 「依照圖1的色票 做圖2」、「幫我 b16 收錄柱子到窗戶」。
 > 本案原應接在 **B15 對話串**(火把柱 / 石柱模組),因誤發他串,另建 B16 收錄(2026-12-08)。
+> 圖皆取自該對話串、搬入 `images/b16-*`。
