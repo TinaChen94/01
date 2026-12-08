@@ -13,10 +13,16 @@
 > ⚠️ **編號說明:** 對話中一直稱為「B14」,但 `image-style-analysis` 分支已有
 > `B14-realistic-forest-floor-style-dna.md`,為免合併撞號(同 B8→B12、B8→B13 前例)改編 **B15**。
 
+> ⭐ **以後在新的對話說「照 B15」,或直接說下表的情境句,就能接續使用。**
+> B15 的通則(灰模當底圖、AI 不會轉設定稿、範圍交給遮罩、只給一張圖調色)已收進 `ai-media-generator`
+> 的 concept→3D,說「拆掉這張概念圖」「三視圖重建」時也會自動套用。
+
 **🔑 關鍵字(日後對 Claude 說這些詞即可叫出本紀錄):**
 `B15`、`B15 紀錄`、`照 B15 配方`、`熔岩要塞`、`地獄要塞`、`lava fortress`、`熔岩走道`、
 `柱子設定稿`、`柱子三視圖`、`8 格柱子板`、`柱子 de-lit`、`火盆扭曲`、`寶石鑲嵌`、
-`灰盒壓過參考圖`、`AI 不會轉設定稿`、`先拼貼再融合`
+`灰盒壓過參考圖`、`AI 不會轉設定稿`、`先拼貼再融合`、
+`灰模當底圖`、`灰模上材質`、`破壞版示意稿`、`鐵鍊固定環`、`遮罩守範圍`、`冷暖對比`、`熔岩溫度`、
+`燈條換色`、`惡魔彩窗`、`去除熔岩`、`雕像換臉`、`壁龕雕飾`、`只給一張圖調色`
 
 ---
 
@@ -1303,3 +1309,32 @@ No purple light or purple glow.
 - [ ] de-lit:無灰黏土、無殘留橘光 / 白亮點、金屬和石頭看得出兩種材質、全底 `#808080`(含底部那條線)
 - [ ] 四顆寶石大小一致、在碗口下方、有鑲座
 - [ ] 裁 8 張 → 正面 + 3/4 成對餵 image-to-3D → Blender 火盆 / 尖角 Metallic = 1
+
+---
+
+## 🪄 日後怎麼再用(新對話直接接續)
+
+| 你想做的事 | 對 Claude 說 | 會發生什麼 |
+|---|---|---|
+| 灰盒場景翻成熔岩主題 | 「照 B15 做主題翻譯」+ 灰盒圖 + 風格參考 | 先裁 viewport 邊、柱子壓暗加落影,再給 v1 提示詞(Part 1) |
+| 指定配件位置 | 「照 B15 做定位圖」+ 畫框的圖 | 幫你裁成同範圍、加粗框線、改寫 BOX LEGEND |
+| 灰模 → 柱子 / 道具上材質 | 「照 B15 灰模上材質」+ 灰模 + 材質圖 | 灰模去背壓暗換底色當 IMAGE 1,再出提示詞(Part 11) |
+| 物件轉 3/4、做 8 格設定稿、de-lit | 「照 B15 做柱子設定稿 / de-lit」 | 2 倍深 3/4、整張 de-lit + 火盆形狀鎖(Part 5–6) |
+| 主管嫌顏色單調 | 「照 B15 調配色」+ 場景圖 | 局部冷暖 + 熔岩溫度 + 點綴燈色示意圖與遮罩(Part 7) |
+| 窗戶 / 局部換圖案又不准改範圍 | 「照 B15 遮罩守範圍」+ 原圖 + AI 結果 | 做開口遮罩,只取遮罩內貼回(Part 8) |
+| 做破壞版 | 「照 B15 做破壞版」+ 原圖 + 示意稿 | 色塊圖例 + 鐵鍊固定環提示詞(Part 9) |
+| 去掉 / 降低熔岩 | 「照 B15 去熔岩 / 熔岩降光」+ 有熔岩與沒熔岩兩版 | 對齊後替換或分本體 / 光暈遮罩壓暗(Part 9) |
+| 換掉雕像的一塊(臉)但大小要一樣 | 「照 B15 換臉」+ 兩張圖 | 剪下放大合成,再請 AI 只收接縫(Part 10) |
+| 新零件融入既有場景色調 | 「照 B15 只給一張圖調色」 | 不給舊圖,用文字描述色調(Part 12) |
+| 查整個案例 | 「B15」 | 讀整份紀錄 |
+
+## 🔗 連結總表(main)
+
+- B15 本頁:[B15-lava-fortress-wall-corridor-pillars.md](https://github.com/TinaChen94/01/blob/main/docs/asset-cases/B15-lava-fortress-wall-corridor-pillars.md)
+- 原始對話全文(第一階段):[B15-conversation-2026-11-05_11-12.md](https://github.com/TinaChen94/01/blob/main/docs/transcripts/B15-conversation-2026-11-05_11-12.md)
+- 原始對話全文(第二階段):[B15-conversation-2026-11-13_12-08.md](https://github.com/TinaChen94/01/blob/main/docs/transcripts/B15-conversation-2026-11-13_12-08.md)
+- 過程圖(`b15-01` ~ `b15-84`):[docs/asset-cases/images/](https://github.com/TinaChen94/01/tree/main/docs/asset-cases/images)
+- concept→3D skill(已收錄 B15 通則):[concept-to-3d-v2.md](https://github.com/TinaChen94/01/blob/main/.claude/skills/ai-media-generator/references/concept-to-3d-v2.md)
+- GPT 生圖實測(含 B15 走道與雙柱):[gpt-image.md](https://github.com/TinaChen94/01/blob/main/.claude/skills/ai-media-generator/references/gpt-image.md)
+- 案例索引:[docs/asset-cases/README.md](https://github.com/TinaChen94/01/blob/main/docs/asset-cases/README.md) · STATS:[docs/STATS.md](https://github.com/TinaChen94/01/blob/main/docs/STATS.md) · [CLAUDE.md](https://github.com/TinaChen94/01/blob/main/CLAUDE.md)
+- PR:[TinaChen94/01#30](https://github.com/TinaChen94/01/pull/30)
