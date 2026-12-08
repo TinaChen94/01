@@ -5,8 +5,9 @@
 > **去光 + 鎖「柱子母色票」出 de-lit albedo**(供 image-to-3D / PBR 重打光)。
 > 以**柱子**當全組的**母色票錨**,把骷髏 / 骷髏龕 / 窗框全部收斂成同一套石色。
 > 對應工作流:`ai-media-generator`(concept→3D)+ [`asset-cutout`](../../.claude/skills/asset-cutout) +
-> [SOP 去光→PBR](SOP-ai-delight-pbr.md)。**承 B15 對話串**(火把柱 / 石柱模組,本組資產的上游脈絡,兩案相關);B14/B15 編號留給該串。
-> 🔗 **關聯 B15 連結(待補):** 〔貼上 B15 對話串 / 紀錄連結〕
+> [SOP 去光→PBR](SOP-ai-delight-pbr.md)。**承 [B15 熔岩要塞牆 / 走廊柱](B15-lava-fortress-wall-corridor-pillars.md)**(已併入 main):
+> B15 把 3ds Max 灰盒翻成地獄熔岩要塞,做出**正面牆 + 直向走道 + 柱子正面/3/4 設定稿 + de-lit**;
+> 本案(B16)的**柱子 3/4 重建法、de-lit 雙軌、母色票**皆源自 B15,為其**下游延續**。B14/B15 編號留給該脈絡。
 > 平台:Nano Banana(edit / I2I)/ Leonardo Image2Image(**Creativity 最低 ~0.2、Enhance·Style = None**)。
 
 **🔑 關鍵字:** `B16`、`拆掉這張概念圖`、`concept→3D`、`三視圖重建`、`turnaround`、`3/4 視角`、
@@ -65,23 +66,37 @@
 2. **相機鎖** — 像 IMAGE 2 右半旋轉約 35°(露正面+右側面),微俯視(見柱帽頂+火盆口)。
 3. **深度鎖(治太扁/太胖)** — 側面寬 ≈ 正面寬 × 2,厚實方塊,不是薄片。
 
-## 逐字 prompt(實跑原文 — 螢幕截斷前段)
+## 逐字 prompt(定版 — 取自 [B15](B15-lava-fortress-wall-corridor-pillars.md) §5.2)
 
-> 🖼 餵圖:IMAGE 1 = 正視 plate;IMAGE 2 = 綠底 3/4 參考(不同柱)。
+> 🖼 餵圖:IMAGE 1 = 正視 plate(設計源);IMAGE 2 = 3/4 參考(不同柱,綠底)。
+> 討論串貼的截圖是此版的改寫且被截斷;以下為 **B15 定版完整原文**。
 
 ```text
 IMAGE 1 is the FRONT plate of a stone pillar — this is the design to draw. IMAGE 2 shows a
-DIFFERENT pillar; use its right half (the green-background 3/4 view) ONLY as a guide for the
-camera angle and the depth. Ignore its design, spike horns and ornaments.
+DIFFERENT pillar; use its right half (the 3/4 view) ONLY as a guide for the camera angle and
+the depth. Ignore its design, its spike horns, its ornaments and its green background.
 
 Render the pillar of IMAGE 1 — identical design, heights and details — as a single 3/4 view
 like the right half of IMAGE 2: rotated about 35 degrees to show the front face and the right
 side face, seen slightly from above so the top of the cap and the brazier rim are visible.
 
-DEPTH: the pillar is a DEEP rectangular block — its side face is about TWICE as wide as its
-front face, a thick solid block, not a
+DEPTH: exactly like IMAGE 2 — a DEEP rectangular block whose side face is about TWICE as wide
+as its front face. The cap, the stone shelf under the brazier, the moulding ring and the
+stepped base wrap around the corner and run the full depth of the side face. The side face is
+plain stacked stone blocks, receding in perspective, with no carvings.
+
+FRONT FACE: the carved diamond panels, the horned brazier with its fire and the carved emblem
+stay on the front face, at the same heights as in IMAGE 1; the brazier sticks out toward the
+viewer, seen in 3/4.
+
+Keep IMAGE 1's lighting, colours, dark exposure and painterly style — do not brighten.
+Near-orthographic, no wide-angle distortion. Complete pillar, centred, nothing cropped.
+
+BACKGROUND: keep exactly the same plain flat dark brown background as IMAGE 1 — same colour,
+no gradient, no floor, no shadow. Do NOT use green.
 ```
-> ⚠️ **螢幕截圖到此截斷**(`...not a`)。尾段**待補**(推測續 `thin slab / flat relief` + 可能的輸出/背景鎖句)。
+> 要點(B15 §5.2):**`Do NOT use green` 必寫**(IMAGE 2 綠底會被連背景抄);燈柱版 FRONT FACE 換燈柱配件 + `NO brazier and NO open fire`;火盆版要寫明火盆下的厚石托 + 下垂托架。
+> ⚠️ **厚度別信這段 prompt**:實測 AI(連 GEOMETRY-ONLY 加深 / 紅框指定)都壓不穩厚度 → **最終厚度一律 PS 合成**(見下〈柱子生成過程〉)。
 
 ## 柱子生成過程(3/4 重建迭代)
 
@@ -314,8 +329,8 @@ light, flat vector, cartoon, sticker, smoothed, perspective, blurry, watermark, 
 
 ## 待補(TODO)
 
-- [ ] **3/4 三視圖重建 prompt 尾段**(截圖停在 `...not a`)。
-- [ ] 補上 **B15 連結**(關聯案例;兩案同組資產脈絡)。
+- [x] 3/4 三視圖重建 prompt **定版原文補齊**(取自 B15 §5.2)。
+- [x] 補上 **B15 連結**(關聯案例;B16 = B15 下游)。
 - [ ] 骷髏龕 72、窗框 73 跑**補刀**收斂到柱子色票 → 換上定版圖。
 - [ ] 把「去光扁平化慘敗 → 修法」收進 [SOP 去光→PBR](SOP-ai-delight-pbr.md) 踩坑區(C2 四條)。
 - [ ] 全組接 **Step 2 PBR 整套貼圖**(height→normal 派生→roughness→metallic hard-mask→AO)+ emissive(紅眼/寶石,用原圖)。
