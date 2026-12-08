@@ -7,7 +7,7 @@
 
 所有驗證過的管線、逐字 prompt、鎖句字典、踩坑教訓都記錄在:
 
-- **索引:** [docs/asset-cases/README.md](docs/asset-cases/README.md)
+- **索引:** [docs/asset-cases/README.md](docs/asset-cases/README.md)(最上方「口令對照」:「拆掉這張概念圖」「我要自己建模加貼圖」與「照 B15 / 照 A13」等案例編號的差別)
 - **A1** — 哥德陵墓:概念圖拆資產/去背/正交參考板
 - **B1** — 夜霧森林背景:4K 放大 + 地面材質細節管線(Leonardo Universal
   Upscaler 2× + Nano Banana 2 材質保真 pass;含鎖句字典與平台設定表)
