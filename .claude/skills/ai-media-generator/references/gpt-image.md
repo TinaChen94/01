@@ -63,6 +63,15 @@
 - **灰盒幾何 > 參考設定稿**：兩個模型都一樣。柱子結構對不上不是模型問題，是灰盒形狀跟設定稿不一致 → 改灰盒，或先把設定稿的柱子拼貼進灰盒再跑。
 - GPT 預設偏愛**濕亮地面、反光**：要乾地面必寫 `dry, matte floor — no wet shine, no reflections, no puddles`。
 
+## 本 repo 實測（✅ 2026-12-04，B15 哥德雙柱）
+
+灰模當 Image 1 + 樣式參考 + 材質參考，GPT Image 2.6 出雙柱：
+
+- ✅ 灰模輪廓、線腳高度大致吃得到；兩根一致。
+- ⚠️ 第一版把樣式圖的**柱身溝槽、腰部尖刺**一起抄來 → 改寫成口語否定句 `No grooves, no recessed lines on the front.`、`No horns, no spikes, no ornaments on it.` 後消失。
+- 實務：跑 3 張，挑柱頭 / 柱身 / 柱腳最好的部分 PS 合成，比單張重跑快。
+- 詳見 [B15 Part 11](../../../../docs/asset-cases/B15-lava-fortress-wall-corridor-pillars.md)。
+
 ## GPT 版 prompt 寫法建議
 
 - 句子寫成**完整口語句**，少用全大寫區塊標題；重要限制直接寫「do not…」。

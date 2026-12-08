@@ -256,6 +256,19 @@ Image B (SECOND) = the colour/lighting reference. Recolour Image A to match B ex
 
 ---
 
+## 🆕 延伸:有灰模 / 設定稿時(B15 實證)
+
+| 情境 | 做法 | 失敗反例 |
+|---|---|---|
+| 照灰模比例做柱子 / 道具 | **灰模去背、壓暗、換材質圖同色底 → 當 IMAGE 1**;材質圖當 IMAGE 2;3/4 灰模只用來判斷哪裡凸出 | 灰模當參考 → 柱身變磚牆排列、柱腳結構讀錯 |
+| 柱子轉 3/4 | 側面深度用「像 IMAGE 2 的 3/4」錨定;純幾何微調(加深 / 壓窄)用 PS Ctrl+T | 寫「40% wider」→ 實際 2 倍 |
+| 整張多視圖 de-lit | 整張一起跑(光色一致)+ **LAYOUT LOCK** + **BRAZIER SHAPE LOCK**(拿掉火時只准畫碗內) | 去光與拿火同時做 → 被火擋住的幾何被重新設計 |
+| 設定稿套進透視場景 | 改灰模或 PS 拼貼稿讓輸入圖帶正確形狀;設定稿只給材質 | 叫 AI「照設定稿、窄面朝走道」→ 完全不對 |
+| 小配件位置 | 紅框定位圖當最後一張;中文 prompt 寫明「在 X 正上方,不可以往上移」 | 只用文字描述位置 → 偏移 |
+| 石塊粗細 | 用「每排 2–3 塊」控制 | 「many small blocks」→ 太碎 |
+
+詳見 [docs/asset-cases/B15](../../../../docs/asset-cases/B15-lava-fortress-wall-corridor-pillars.md) Part 2、5、6、11。
+
 ## 📎 實證來源
 
 - **V1 原版 SOP(保留):** [concept-to-3d.md](concept-to-3d.md)(2026-06,哥德教堂正面三視踩坑)
