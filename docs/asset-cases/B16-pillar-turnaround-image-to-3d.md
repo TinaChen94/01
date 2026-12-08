@@ -5,7 +5,8 @@
 > **去光 + 鎖「柱子母色票」出 de-lit albedo**(供 image-to-3D / PBR 重打光)。
 > 以**柱子**當全組的**母色票錨**,把骷髏 / 骷髏龕 / 窗框全部收斂成同一套石色。
 > 對應工作流:`ai-media-generator`(concept→3D)+ [`asset-cutout`](../../.claude/skills/asset-cutout) +
-> [SOP 去光→PBR](SOP-ai-delight-pbr.md)。**承 B15 對話串**(火把柱 / 石柱模組);B14/B15 編號留給該串。
+> [SOP 去光→PBR](SOP-ai-delight-pbr.md)。**承 B15 對話串**(火把柱 / 石柱模組,本組資產的上游脈絡,兩案相關);B14/B15 編號留給該串。
+> 🔗 **關聯 B15 連結(待補):** 〔貼上 B15 對話串 / 紀錄連結〕
 > 平台:Nano Banana(edit / I2I)/ Leonardo Image2Image(**Creativity 最低 ~0.2、Enhance·Style = None**)。
 
 **🔑 關鍵字:** `B16`、`拆掉這張概念圖`、`concept→3D`、`三視圖重建`、`turnaround`、`3/4 視角`、
@@ -81,7 +82,21 @@ front face, a thick solid block, not a
 ```
 > ⚠️ **螢幕截圖到此截斷**(`...not a`)。尾段**待補**(推測續 `thin slab / flat relief` + 可能的輸出/背景鎖句)。
 
-**截圖存證(含正視 plate / 綠底 3/4 參考 / 輸出 3/4 三縮圖 + prompt):**
+## 柱子生成過程(3/4 重建迭代)
+
+| 步驟 | 圖 | 說明 |
+|---|---|---|
+| IMAGE 1 正視 plate | ![front](images/b16-pillar-front-plate.jpg) | 設計來源(細長火把柱);唯一設計依據 |
+| IMAGE 2 綠底 3/4 參考 | ![green](images/b16-pillar-ref-3q-green.webp) | **只借相機角度 + 厚度**,忽略其設計 / 尖角 |
+| ❌ 白邊分裂 | ![split](images/b16-pillar-3q-split-fail.webp) | 寬畫布 + 高物件 → 左半留白;解法:輸出改**直幅**比例 |
+| ❌ 矮胖 | ![stocky](images/b16-pillar-3q-stocky-fail.png) | 深度照 IMAGE 2 + 相機太俯 → 變矮胖;解法:深度鎖 + 相機近眼平 + 鎖細長 |
+| 紅框定厚度 | ![redbox](images/b16-pillar-3q-redbox.jpg) | 沿框畫紅線鎖「要多厚」,治厚度不受控 |
+| ✅ 帶深度好結果 | ![depth](images/b16-pillar-3q-depth.jpg) | 正面 + 右側面、側面加厚;**最終厚度版以 PS 收尾** |
+
+> 💡 教訓:**AI 擅長生 3/4 角度,但精準改「厚度(幾何)」不穩** → 厚度這種幾何量最後走
+> PS / 3D 收(零漂移);與 B2〈像素預算 Crop-Gen-Paste〉同理。
+
+**原始截圖存證(prompt + 三縮圖):**
 
 ![3view 截圖](images/b16-3view-screenshot.png)
 
@@ -134,6 +149,16 @@ nothing cropped, on a solid flat dark background.
 - **石材**:主色 `#4D443A`,塊面 `#332A21`–`#615549`,深縫不低於 `#241D17`,磨損高點不高於 `#746A61`(暖 taupe 灰石,R−B≈15)
 - **鐵件(骷髏)**:比石材更冷更暗 `#232120`→`#514C47`
 - **紅眼/寶石**:平光暗紅 `#6E201C`,**無 glow**(真發光留到 Step 2 emissive 貼圖,原圖先留著)
+
+**母色票怎麼來的 — 柱子去光迭代:**
+
+| ❌ 色偏漂移(無 seed) | ❌ 太飽和 | ✅ 中性化 | ✅ 保火盆金屬 |
+|---|---|---|---|
+| ![grey](images/b16-pillar-delit-drift-grey.png)<br>![warm](images/b16-pillar-delit-drift-warm.png) | ![sat](images/b16-pillar-delit-saturated-fail.png) | ![neutral](images/b16-pillar-delit-neutral.png) | ![metal](images/b16-pillar-delit-metal.png) |
+
+> 踩坑:NB **無 seed** → 每次去光色偏不同(灰版 vs 暖版差很多)→ **鎖 HEX 色票**才穩;
+> 「de-lit 還太鮮豔」(場景會有暖光)→ **中性化**;火盆要**保金屬材質**(與石材分開,metallic 分流)。
+> 定版母本(正視 + 3/4)見本段最上 `b16-pillar-master`。
 
 ## C2 去光鐵律(本案最大教訓)
 
@@ -288,10 +313,11 @@ light, flat vector, cartoon, sticker, smoothed, perspective, blurry, watermark, 
 ## 待補(TODO)
 
 - [ ] **3/4 三視圖重建 prompt 尾段**(截圖停在 `...not a`)。
+- [ ] 補上 **B15 連結**(關聯案例;兩案同組資產脈絡)。
 - [ ] 骷髏龕 72、窗框 73 跑**補刀**收斂到柱子色票 → 換上定版圖。
 - [ ] 把「去光扁平化慘敗 → 修法」收進 [SOP 去光→PBR](SOP-ai-delight-pbr.md) 踩坑區(C2 四條)。
 - [ ] 全組接 **Step 2 PBR 整套貼圖**(height→normal 派生→roughness→metallic hard-mask→AO)+ emissive(紅眼/寶石,用原圖)。
-- [ ] 3/4 重建成品單張圖入庫(目前只有截圖存證)。
+- [x] 柱子生成過程圖入庫(3/4 重建迭代 + 去光迭代,見 Part A / C1)。
 
 ---
 
