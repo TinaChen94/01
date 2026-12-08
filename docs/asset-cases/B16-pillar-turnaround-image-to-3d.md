@@ -39,6 +39,7 @@
 |---|---|---|
 | 3/4 重建「吃到參考柱的尖角/樣式」 | 雙圖解耦:IMAGE 2 `ONLY ... camera angle and depth. Ignore its design` | A |
 | 3/4 重建太矮太胖 | 深度鎖(側面寬≈正面×2)+ 相機近眼平 + `identical heights / tall and slender` | A |
+| 厚度(側面多厚)AI 壓不穩、紅框也不穩 | **別硬凹生圖 → 最終用 PS 合成**手動拉厚度 | A |
 | 摳圖背景自動補場景 / 對稱化 | **逐項點名刪**(列點 > 泛詞);頑固用**紅框定位** | B |
 | 去光後變**一塊扁平灰、紋理全失**(68) | `do NOT flatten / redraw as vector` + **保 texture/relief** + **有範圍色票** + **creativity 0.2**(69) | C3 |
 | 去光後色偏(太橘/太暖) | 中性化給**有範圍 HEX 色票**,不是單一灰;殘留用補刀 pass | C |
@@ -90,11 +91,11 @@ front face, a thick solid block, not a
 | IMAGE 2 綠底 3/4 參考 | ![green](images/b16-pillar-ref-3q-green.webp) | **只借相機角度 + 厚度**,忽略其設計 / 尖角 |
 | ❌ 白邊分裂 | ![split](images/b16-pillar-3q-split-fail.webp) | 寬畫布 + 高物件 → 左半留白;解法:輸出改**直幅**比例 |
 | ❌ 矮胖 | ![stocky](images/b16-pillar-3q-stocky-fail.png) | 深度照 IMAGE 2 + 相機太俯 → 變矮胖;解法:深度鎖 + 相機近眼平 + 鎖細長 |
-| 紅框定厚度 | ![redbox](images/b16-pillar-3q-redbox.jpg) | 沿框畫紅線鎖「要多厚」,治厚度不受控 |
-| ✅ 帶深度好結果 | ![depth](images/b16-pillar-3q-depth.jpg) | 正面 + 右側面、側面加厚;**最終厚度版以 PS 收尾** |
+| ❌ 紅框指定厚度(不穩) | ![redbox](images/b16-pillar-3q-redbox.jpg) | 沿框畫紅線想鎖「要多厚」—— **實測不穩定**,厚度仍會漂,**不是可靠解** |
+| ✅ 帶深度(最終 = PS 合成) | ![depth](images/b16-pillar-3q-depth.jpg) | 正面 + 右側面;**AI 怎麼下都壓不穩厚度 → 最後用 PS 手動把側面拉厚(零漂移)** |
 
-> 💡 教訓:**AI 擅長生 3/4 角度,但精準改「厚度(幾何)」不穩** → 厚度這種幾何量最後走
-> PS / 3D 收(零漂移);與 B2〈像素預算 Crop-Gen-Paste〉同理。
+> 💡 **厚度結論(重要):AI 擅長生 3/4 角度,但精準控「厚度(幾何)」就是不穩 —— 連紅框指定厚度都壓不住。**
+> → 厚度一律用 **PS 合成 / 3D** 收(零漂移),別硬凹 AI;與 B2〈像素預算 Crop-Gen-Paste〉同理。
 
 **原始截圖存證(prompt + 三縮圖):**
 
@@ -309,6 +310,7 @@ light, flat vector, cartoon, sticker, smoothed, perspective, blurry, watermark, 
 3. **去光殘留方向光** — 一側偏亮偏暖(窗框 73)。解法:補刀「even the WHOLE frame to ONE uniform tone」,只除大範圍漸層、保局部紋理。
 4. **摳圖自動補場景** — 泛詞刪不乾淨。解法:逐項點名 + 紅框定位。
 5. **3/4 重建吃樣式 / 太矮胖** — 雙圖解耦 + `Ignore its design` + 深度鎖 + 相機近眼平。
+6. **厚度 AI 控不穩(紅框指定也不穩)** — 別硬凹生圖,**最終厚度用 PS 合成 / 3D** 收(零漂移)。這是本案定論。
 
 ## 待補(TODO)
 
