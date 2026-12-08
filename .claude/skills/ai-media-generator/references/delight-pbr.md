@@ -22,18 +22,25 @@ Image2Image + **Nano Banana 2**、**Prompt Enhance / Style = None**、**Creativi
 
 ## 2. Step 1 去光(image-grounded,餵原圖)
 
-**鐵律:列點刪 > 泛詞否定。**「4 大殺手」逐項點名:①點燃光源火光+暖溢光(→`unlit dark metal`)②冷色 rim/背光 ③深凹投影+AO ④暗角 vignette / 明暗漸層。
+**鐵律1:列點刪 > 泛詞否定。**「4 大殺手」逐項點名:①點燃光源火光+暖溢光(→`unlit dark metal`)②冷色 rim/背光 ③深凹投影+AO ④暗角 vignette / 明暗漸層。
+
+**鐵律2:去光 ≠ 壓成灰土(B16 血淚)。** 別寫 `perfectly even / flat / uniform brightness` + 單一目標色 + creativity 偏高 → NB 會**整張重畫成扁平向量、刻痕/紋理/立體全失**。解法:① 改寫 `shadowless, non-directional`;② 明寫 `keep ALL texture, cracks, grain and relief, same painterly style; do NOT flatten / smooth / redraw as a flat vector / cartoon / sticker`;③ 中性化給**有範圍 HEX 色票**(深縫→亮角,如 `#1F2024`→`#6E7177`),不是單一灰;④ creativity 壓 **0.2**。**整組多件**要同材質 → 全鎖**同一母色票**(NB 無 seed,各自跑會各漂;見 B16 柱子母色票 `#4D443A`)。
 
 ```text
 From the attached image, keep the [ASSET] EXACTLY as-is (all geometry, proportions, layout,
-carvings — unchanged), but fully DE-LIGHT it into a true flat albedo plate. Remove ALL baked
-lighting: [逐項點名要刪的光]. Re-render with perfectly even, flat, shadowless diffuse light so
-every surface reads its own true de-lit color — [保色: keep the warm X hue | 中性化: neutralize
-to true neutral cool-grey stone]. NO cast shadows, NO rim light, NO glow, NO vignette, NO color
-tint. [場景: head-on frontal orthographic | tileable: top-down ortho, SEAMLESS and TILEABLE on
-all 4 edges]. Square 1:1, zero perspective. Clean de-lit albedo plate for PBR.
+carvings AND ALL surface texture / cracks / relief — unchanged), but fully DE-LIGHT it into a
+true flat albedo plate. Remove ALL baked lighting: [逐項點名要刪的光]. Re-render with shadowless,
+non-directional, even diffuse light so every surface reads its own true de-lit color — BUT KEEP
+all the surface texture, grain and relief, and the material's own light-to-dark value variation
+(raised edges lighter, deep grooves darker) as flat ALBEDO, in the SAME painterly style.
+[保色: keep the warm X hue | 中性化: neutralize to a neutral cool-grey stone with a FULL value
+range, deep recess ~#__ to raised edge ~#__]. Do NOT turn it into one uniform flat grey, do NOT
+redraw it as a flat vector / cartoon / sticker, do NOT remove the texture. NO cast shadows, NO rim
+light, NO glow, NO vignette, NO color tint. [場景: keep same view, or head-on frontal orthographic
+| tileable: top-down ortho, SEAMLESS and TILEABLE on all 4 edges]. Square 1:1. Clean de-lit albedo
+plate for PBR.
 ```
-**驗收**(過了才往下,別盲生):疊回原圖比剪影/比例沒漂、色偏中性化、烤光影攤平、tileable 巨觀亮度均勻。
+> creativity 壓 **0.2**(太高會整個重畫扁平)。**驗收**(過了才往下,別盲生):疊回原圖比剪影/比例沒漂、色偏中性化、烤光影攤平、**紋理有沒有被壓扁(別變灰土)**、tileable 巨觀亮度均勻。
 
 ## 3. Step 2 PBR 各 map
 
