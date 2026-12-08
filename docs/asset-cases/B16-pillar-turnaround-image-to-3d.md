@@ -338,6 +338,26 @@ light, flat vector, cartoon, sticker, smoothed, perspective, blurry, watermark, 
 
 ---
 
+## 🔗 相關連結 / Skill
+
+**關聯案例 / SOP(repo 內):**
+- [B15 熔岩要塞牆 / 走廊柱](B15-lava-fortress-wall-corridor-pillars.md) — **上游**:柱子設定稿 / 3/4 重建法 / de-lit / 母色票的源頭(3/4 prompt 定版見其 §5.2)
+- [A5 古堡三視圖重建(道具)](A5-castle-turnaround-image-to-3d.md) — 保光影 → de-lit 雙軌、正交鎖、固定世界光
+- [SOP AI 去光 → PBR](SOP-ai-delight-pbr.md) — 本案 Part C 的總則;**Step 2(出整套貼圖)接這**;§2.1b 收了本案「禁扁平」教訓
+- [SOP 打光公式](SOP-style-relight.md) — 風格建檔 → 場景重打光
+- [B2 灰盒模組管線](B2-greybox-module-pipeline.md)(Crop-Gen-Paste 像素預算)、[B9 樹資產重上色](B9-tree-trunk-restyle.md)(不改構圖 / 材質特寫)
+- 索引:[README](README.md) · 統計:[STATS](../STATS.md) · 專案說明:[CLAUDE.md](../../CLAUDE.md)
+
+**Skill / 工具:**
+- Skill **`ai-media-generator`** — concept→3D / 三視圖重建 / de-lit(叫用詞:「拆掉這張概念圖」「三視圖重建」「de-lit」)
+- Skill **`asset-cutout`** — 去背 / 保光影軌摳圖 / 紅框定位(叫用詞:「去背」「摳圖」「紅框」)
+- 參考片段:[`concept-to-3d-v2.md`](../../.claude/skills/ai-media-generator/references/concept-to-3d-v2.md)(正交鎖 / 三視一致 / 紅框)、[`delight-pbr.md`](../../.claude/skills/ai-media-generator/references/delight-pbr.md)(去光自動片段)
+- 工具:[`tools/pbr-derive/height_to_normal.py`](../../tools/pbr-derive/height_to_normal.py)(Step 2 normal 從 height 派生)
+
+**🪄 日後複用:** 對 Claude 說「**照 B16**」「柱子三視圖 / 3/4 重建」「摳圖去光鎖色」,或先讀本檔再動手。
+
+---
+
 ## 📌 原始需求 / 叫用詞紀錄
 
 > 使用者原話:「三視圖重建 請給我提示詞」、「我要把雕像獨立出來 不改變光源跟構圖」、「我要做 de-lit」、
