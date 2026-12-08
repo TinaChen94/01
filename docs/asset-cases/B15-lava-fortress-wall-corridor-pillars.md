@@ -32,11 +32,14 @@
 - **Claude 對話:** `https://claude.ai/code/session_01W4Q9GoVbYnCSZVUZ3jK4R3`
   (2026-11-05 ~ 11-12;11-13 對話被 `/clear` 後從本機 transcript 復原、整理成本紀錄)
 - **原始對話全文(clear 前):** [docs/transcripts/B15-conversation-2026-11-05_11-12.md](../transcripts/B15-conversation-2026-11-05_11-12.md)
-- **日期:** 2026-11-05 ~ 2026-11-13
+- **原始對話全文(第二階段):** [docs/transcripts/B15-conversation-2026-11-13_12-08.md](../transcripts/B15-conversation-2026-11-13_12-08.md)
+- **日期:** 2026-11-05 ~ 2026-12-04(第一階段 11-05 ~ 11-13;第二階段 11-13 ~ 12-04)
 - **結果:**
   - ✅ 正面牆定稿(PS 合成)
   - ✅ 直向走道定稿(柱頭配件、柱燈由 PS 收尾)
   - ✅ 4 款柱子 × 正面 / 3/4 = 8 格設定稿(點燈版 + de-lit 灰底版,PS 整理完成)
+  - ✅ 第二階段:配色(冷暖+熔岩溫度+紫燈)、惡魔彩窗、橫向破壞版、直向模組轉換、
+    惡魔雕像、壁龕雕飾、新灰模柱子三款、橫向走廊新定稿(見 Part 7–12)
   - ⏳ 待辦:de-lit 版底部淺灰線修掉 → 裁 8 張 → image-to-3D → Blender 火盆 Metallic=1
 
 ---
@@ -934,6 +937,312 @@ and the layout of all eight views. Do not crop or zoom.
 **下一步建議:光層拆分。** 兩張已像素對齊 → 灰底版去背當底圖;點燈版減去灰底版、只取柱子遮罩內 = 火焰 / 窗光 / 照在石頭上的光,用 Add / Screen 疊。引擎裡可開關燈、做火焰閃爍,不用每個變體各存一張點燈版。
 
 ---
+---
+
+# 第二階段(2026-11-13 ~ 12-04):配色、彩窗、破壞版、雕飾與柱子重做
+
+> clear 之後的第二段工作。主管意見「全是紅黑橘太枯燥」→ 配色改造 → 彩窗 → 破壞版語彙 →
+> 直向走道模組轉換 → 雕像 / 壁龕雕飾 → 依新灰模重做三款柱子 → 橫向走廊新定稿。
+> 原始圖都從本 session 的 transcript 還原(暫存區被清過一次),重點圖存成 `b15-30` ~ `b15-84`。
+
+## 第二階段結論(先讀)
+
+| # | 教訓 | 出處 |
+|---|---|---|
+| 11 | **「顏色豐富」不等於加色相。** 彩窗換成多色會讓人誤會換了主題;要在主題內做變化:**冷暖對比**(只冷柱子+兩側+天花板,牆維持原色)+ **熔岩溫度層次**(高溫黃白/低溫深紅)+ 一種點綴色(紫燈) | Part 7 |
+| 12 | **範圍和結構交給遮罩,不交給 prompt。** 窗戶範圍連跑 5 次都被 AI 改寬、改尖角;最後用「原圖窗戶開口遮罩」合成 AI 結果,範圍 100% 不動 | Part 8 |
+| 13 | **AI 不會「只換一塊」又維持尺寸。** 換臉連兩次臉被縮小;直接剪下放大合成,再請 AI 只做「接縫收尾」最穩 | Part 10 |
+| 14 | **不要給 AI「舊版」當參考。** 調柱子色調時給了舊圖,AI 把舊柱子的造型一起抄回來;改成只給一張圖、用文字描述色調才成功 | Part 12 |
+| 15 | **灰模當底圖(IMAGE 1),不是當參考。** 寫「照灰盒形狀畫圖 2 的柱子」時底圖其實是圖 2,形狀會畫回圖 2;灰模去背、壓暗、換咖啡底當底圖後一次就對 | Part 11 |
+| 16 | **低解析遊戲貼圖的雕飾 = 一個主剪影 + 少量框飾。** 「鎖鏈封印」太碎、「單一捲角」太空;「約 5–10 個大形狀」是可讀的範圍,邪惡感靠**尖刺、倒鉤、往下刺**的形狀語言,不靠骷髏 | Part 10 |
+| 17 | **示意稿 + 兩張圖 = 最快的破壞版。** 在原圖上塗色塊(紅線=鐵鍊、紅勾=固定環、鐵灰=崩塌、橘=熔岩、貼天空=破洞),比任何文字都準 | Part 9 |
+
+---
+
+## Part 7 — 配色:冷暖對比 + 熔岩溫度 + 紫燈(2026-11-13 ~ 11-18)
+
+**起因:** 主管覺得整張只有紅、黑、橘,太枯燥。
+
+<img src="images/b15-30-wall-before-recolor.jpg" width="48%" alt="配色前"> <img src="images/b15-31-wall-coolwarm-lava-temp.jpg" width="48%" alt="局部冷暖 + 熔岩溫度">
+
+**試過、被否決的:** 彩窗改多色(紫藍綠)→ 使用者:「主題是熔岩,這樣改窗戶有主題錯亂的誤導」。
+
+**定案的配色規則(都用腳本做示意、PS 做正式版):**
+
+| 手法 | 做法 | 範圍 |
+|---|---|---|
+| 局部冷暖 | 暗部推藍紫(`L*0.62, L*0.70, L*1.20`),離光源越近越弱 | **只有柱子 + 柱子兩側一小段 + 天花板**;牆面維持原圖 |
+| 熔岩溫度層次 | 窗戶不換色,只換「溫度」:高溫偏黃白、變亮;低溫偏深紅、變暗 | 高低溫窗左右交錯 |
+| 點綴色 | 柱子燈條換色,比較了紫 / 青綠 / 硫磺黃綠 / 冰藍,定案**紫色魔力符文** | 只動燈條 + 周圍光暈 |
+| 燈條關閉版 | 燈槽改深紫褐凹槽、光暈拿掉 | 可當換色底 |
+
+直向走道同一套規則,另外加:**地板光路**(中間暖、兩側退灰)、**紫燈灑光**(地面光暈越遠越淡)、**空氣分層**(前景冷暗框、中景灰霧、盡頭最亮)、火盆遠近亮度差。
+
+<img src="images/b15-32-corridor-coolwarm.jpg" width="32%" alt="直向冷暖"> <img src="images/b15-33-corridor-purple-lamps.jpg" width="32%" alt="後方燈條改紫 + 地面光暈">
+
+> 交付物:窗戶遮罩(全部/高溫/低溫)、燈條本體/光暈遮罩、冷色範圍遮罩、地面光暈遮罩,全部同裁切可疊圖。
+> 地面光暈的前方兩盞是**從使用者兩版圖相減**抽出來的,形狀跟手繪完全一致。
+
+---
+
+## Part 8 — 惡魔彩窗(2026-11-18 ~ 11-19)
+
+連續失敗的過程:
+
+| 輪 | 結果 | 問題 |
+|---|---|---|
+| 1 | 頭骨、眼睛畫在玻璃上 | 像貼紙,不像窗;**浮雕板被改成窗** |
+| 2 | 石窗花 + 輻條 | 玻璃是一片發光的火,不像彩色玻璃 |
+| 3 | 彩玻 + 鉛條 | 上層窗**範圍被放大一倍**、圖案上百片太碎 |
+| 4 | 青色定位圖 + 數字控制片數 | 太簡單 |
+| 5 | 介於兩者 | 範圍又變、**窗邊尖牙結構被改** |
+| 6 | 「兩張圖 + 青色範圍」 | 無視範圍、窗花像黏土 |
+
+<img src="images/b15-34-window-range-widened.jpg" width="32%" alt="範圍被放大"> <img src="images/b15-35-window-too-simple.jpg" width="32%" alt="太簡單"> <img src="images/b15-37-window-clay-fail.jpg" width="32%" alt="黏土感">
+
+<img src="images/b15-36-window-structure-changed.jpg" width="48%" alt="範圍與窗邊尖角被改">
+
+**解法:不靠 AI 守範圍,靠合成。**
+1. 從原圖做「窗戶開口填滿遮罩」(上層窗要**扣掉前面的欄杆**,欄杆後兩個拱形開口另外補)。
+2. AI 結果只取遮罩內的玻璃,貼回原圖 → 範圍、尖角、欄杆 100% 原樣。
+3. 腳本補「玻璃質感」:中心透光、輕微斑駁、邊緣光澤、窗光照到石框。
+4. 使用者要求 1 樓、2 樓對調;2 樓多出兩個圈圈 → 改用 1 樓火焰段落拉長填滿。
+
+<img src="images/b15-38-window-skull-composite.jpg" width="48%" alt="合成後的骷髏火焰窗"> <img src="images/b15-39-window-refined.jpg" width="48%" alt="精修">
+
+**惡魔眼浮雕:** 精修成**無發光**的石雕(高度圖用),再把原圖石色抽成低頻色度套回去(亮度細節保留浮雕的)。
+
+<img src="images/b15-40-demon-eye-relief.jpg" width="40%" alt="惡魔眼浮雕">
+
+**火焰窗花「更有設計感」(12-01):** 「更邪惡」的惡魔臉 / 獻祭版本被嫌太負面黯淡;最後**保留原色調、只重畫下半部火焰、不加任何鐵條**成功:
+
+<img src="images/b15-55-flame-window-orig.jpg" width="24%" alt="原版"> <img src="images/b15-56-flame-window-evil-fail.jpg" width="24%" alt="太負面"> <img src="images/b15-57-flame-window-refined.jpg" width="24%" alt="精修"> <img src="images/b15-58-flame-window-composite.jpg" width="24%" alt="合成">
+
+```text
+The attached image is a close-up of a gothic wall with ONE stained-glass
+window, flat front view. This is a SMALL EDIT, not a redesign. Keep the
+whole image exactly as it is — the wall, the pillars, the purple lamp,
+the brazier, the stone arch frame, the horns above the window, and the
+window's size and position must not change at all.
+
+Inside the window, keep: the round medallion with the horned skull at
+the top, the single central iron bar, and the window's existing frame.
+Do NOT add any new iron bars, stone bars, rings or thick dividers.
+
+Change ONLY the flame pattern in the glass of the LOWER HALF:
+- Redraw the flames as a more designed, elegant stained-glass motif,
+  mirror-symmetrical on the two sides of the central bar.
+- On each side: one tall main flame tongue rising toward the skull,
+  with one smaller flame tongue beside it, and a few curling flame
+  tips at the bottom — clear rhythm, big and small shapes.
+- Each flame is made of a few glass pieces in different tones — a
+  golden-yellow core, orange body and a thin deep-red outer edge —
+  separated by thin black lead lines only.
+- About the same number of glass pieces as now, or a few more. Simple,
+  bold and readable at small game size.
+
+Keep exactly the same bright golden-yellow, orange and amber colours,
+just as luminous as now. Do not crop, zoom or extend.
+```
+
+---
+
+## Part 9 — 破壞版(2026-11-20 ~ 11-23)
+
+**做法:在原圖上塗示意稿,兩張圖一起跑。**
+
+| 示意稿 | 代表 |
+|---|---|
+| 紅線 | 鐵鍊;**兩端小紅勾 = 牆上固定環** |
+| 鐵灰色塊 | 崩塌碎石 |
+| 橘色直條 / 地上橘線 | 熔岩瀑布 / 熔岩裂縫 |
+| 貼天空圖 | 牆破洞,看到外面 |
+
+<img src="images/b15-41-damage-base.jpg" width="32%" alt="原圖"> <img src="images/b15-42-damage-paintover.jpg" width="32%" alt="示意稿"> <img src="images/b15-45-damage-composite.jpg" width="32%" alt="合成結果">
+
+<img src="images/b15-43-damage-result-v1.jpg" width="48%" alt="第一版"> <img src="images/b15-44-damage-chain-anchor-map.jpg" width="48%" alt="固定環示意稿">
+
+第一版鐵鍊直接插進牆裡 → 加入固定環的描述(方形鐵底板 + 大鉚釘 + 粗鐵環,鍊子最後一節扣在環上),並在示意稿畫出固定位置:
+
+```text
+- RED LINES = heavy black forged-iron CHAINS with thick chunky links,
+  sagging along the curves shown, catching a warm rim light from the
+  lava.
+- The small RED HOOKS at the ends of the red lines = WALL ANCHORS. At
+  each hook, a heavy iron anchor is bolted into the stone: a square
+  iron base plate fixed with big rivets, with a thick iron ring welded
+  to it. The end link of the chain is clearly hooked through that
+  ring. Every chain end is held by one ring — no chain end disappears
+  into the wall.
+```
+
+**後製:**
+- **熔岩降光**:熔岩本體(含白熱芯)壓成深橘、光暈退 6 成;遮罩分本體 / 光暈兩張。
+- **去除熔岩**:沒熔岩的版本跟有熔岩的版本像素對齊,直接用乾淨版像素替換(地板、熔岩瀑布欄位),碎石和鐵鍊保留;鐵鍊沿路徑保護、只換縫隙裡的熔岩。
+
+<img src="images/b15-46-lava-toned-down.jpg" width="48%" alt="熔岩降光"> <img src="images/b15-47-lava-removed.jpg" width="48%" alt="去除熔岩">
+
+**破窗溢流熔岩**(讓熔岩有來源):窗戶下半破洞、熔岩漫過窗台、分 2–3 股沿牆流、落地積成熔岩池、照亮兩側磚牆。
+
+<img src="images/b15-52-lava-window-before.jpg" width="40%" alt="熔岩無來源"> <img src="images/b15-53-lava-window-overflow.jpg" width="40%" alt="破窗溢流">
+
+```text
+WINDOW: the lower half of the stained glass is SMASHED — a jagged hole
+with sharp shards of glass and bent lead still clinging to its edges.
+The upper half of the window stays intact and glowing. Inside the
+hole, molten lava fills the window and pushes outward.
+
+OVERFLOW: lava bulges over the stone window sill in a thick rounded
+lip, then pours down the wall face.
+
+FLOW: two or three streams of different widths, not one flat band.
+They follow the wall — running over the bricks, splitting and bending
+around the projecting stone mouldings, thicker where they pool.
+Bright yellow-white molten core, orange-red edges, dark cooled crust
+along the sides and in thin skins on the surface.
+
+BOTTOM: the lava spreads into a glowing pool at the base of the wall,
+with a few splashes and embers.
+```
+
+<img src="images/b15-54-horizontal-damage-final.jpg" width="80%" alt="橫向破壞版定稿">
+
+*橫向破壞版定稿:破窗溢流、牆體崩塌看到外面、鐵鍊、碎石熔岩*
+
+---
+
+## Part 10 — 直向模組轉換、雕像、壁龕(2026-11-20 ~ 12-03)
+
+### 直向模組(VA_Aa):立面 + 樣式範例
+
+不要從透視走廊圖轉角度。Blender 對每組模組出**正交立面**,加上已定稿的橫向牆當樣式範例:
+
+<img src="images/b15-48-blender-va-module.jpg" width="32%" alt="Blender 模組"> <img src="images/b15-49-va-elevation-greybox.jpg" width="32%" alt="Blender 立面"> <img src="images/b15-50-va-style-example.jpg" width="32%" alt="樣式範例"> <img src="images/b15-51-va-converted.jpg" width="32%" alt="轉換結果">
+
+- 立面先處理:淺灰佔位柱壓成深灰、範例圖裁掉黑條灰邊。
+- 第一版窗花被換成範例的骷髏款且位置錯 → 第二版改成 **「WINDOWS — COLOUR ONLY」**,窗花照原圖、只換熔岩色,之後 PS 自己貼花窗。
+
+### 惡魔雕像
+
+| 輪 | 結果 |
+|---|---|
+| 半透明貼圖感 → 熔岩眼惡魔 | 石雕感對了,但石色偏冷 |
+| 改淺浮雕刻在磚牆上 | OK |
+| 換成目標圖的骷髏臉 | AI 兩次都把整尊重設計、**臉縮小** |
+| 剪下臉放大 2.4 倍合成 | 尺寸對,再請 AI 精修接縫 + 鬃毛變化 |
+| 火焰鬃毛太雜 → 下方火焰簡化 + 左右對稱 | 定案 |
+
+<img src="images/b15-59-relief-lava-eye.jpg" width="19%" alt="熔岩眼"> <img src="images/b15-60-relief-target-face.jpg" width="19%" alt="目標臉"> <img src="images/b15-61-relief-face-too-small.jpg" width="19%" alt="臉太小"> <img src="images/b15-62-relief-face-swap-composite.jpg" width="19%" alt="換臉合成"> <img src="images/b15-63-relief-flame-mane-busy.jpg" width="19%" alt="鬃毛太雜"> <img src="images/b15-64-relief-final.jpg" width="19%" alt="定案">
+
+```text
+Keep EXACTLY as they are: the face, the horns, the flames around the
+horns at the top, the stone colour and the lighting. Change ONLY the
+flames BELOW the eyes — the flames along the cheeks and the beard
+below the chin.
+
+SIMPLIFY the lower flames:
+- Perfectly MIRROR-SYMMETRICAL: the left side is an exact mirror of
+  the right side, around the vertical centre line of the face.
+- On each side, only TWO big flame tongues curling outward and down —
+  one larger on top, one smaller below.
+- The beard is ONE single long pointed flame going straight down the
+  centre, under the chin.
+- That is 5 flame shapes in total below the eyes, no more.
+```
+
+### 壁龕雕飾
+
+**踩坑:** 上傳帶紅框的圖 → 紅框被畫進結果;CARVING 段殘留 `mirror-symmetrical` 跟「不要對稱」打架 → AI 選對稱。
+
+<img src="images/b15-65-niche-runes-red-frame.jpg" width="24%" alt="紅框被畫進去"> <img src="images/b15-66-niche-runes-deepened.jpg" width="24%" alt="符文刻深"> <img src="images/b15-67-niche-quatrefoil-tracery.jpg" width="24%" alt="哥德盲窗花格">
+
+**雕飾複雜度的試誤(使用者規則:不要骷髏、不要五芒星、不要眼睛、不能超出壁龕):**
+
+<img src="images/b15-68-niche-chain-too-busy.jpg" width="24%" alt="太複雜"> <img src="images/b15-69-niche-horns-too-simple.jpg" width="24%" alt="太簡單"> <img src="images/b15-70-niche-evil-a.jpg" width="24%" alt="邪惡 A"> <img src="images/b15-71-niche-evil-b.jpg" width="24%" alt="邪惡 B">
+
+```text
+It must feel EVIL, MENACING and DEMONIC — the seal of a demon lord's
+lair. Sharp, hooked, barbed, claw-like forms; pointing downward;
+jagged, cracked and ancient. About 5 to 10 large carved shapes —
+readable at small game size, not busy. Mirror-symmetrical.
+NO skulls, NO faces, NO eyes, NO pentagrams, NO flowers.
+
+PLACEMENT — VERY IMPORTANT: the emblem stays COMPLETELY INSIDE the
+inner opening of the niche, with a clear margin of plain brick on
+every side. It must NOT touch or overlap the niche's arched stone
+frame, and must NOT extend onto the carved side panels or the wall
+outside the niche.
+```
+
+---
+
+## Part 11 — 依新灰模重做柱子三款(2026-12-03 ~ 12-04)
+
+### 關鍵轉折:灰模當底圖
+
+前兩次寫「照灰盒形狀畫圖 2 的柱子」,結果柱身變磚牆排列、柱腳結構讀錯(把凸出的托架讀成凹槽)。
+改成**灰模去背 → 壓成暖炭灰 → 放到跟材質圖一樣的咖啡底 → 當 IMAGE 1** 後,形狀就照灰模走。
+
+<img src="images/b15-72-pillarA-greybox.jpg" width="19%" alt="灰模 A"> <img src="images/b15-73-pillarA-proportion-only.jpg" width="19%" alt="只對比例"> <img src="images/b15-74-pillarA-base-misread.jpg" width="19%" alt="柱腳讀錯"> <img src="images/b15-75-pillarA-final.jpg" width="19%" alt="A 定稿">
+
+```text
+IMAGE 1 = BASE: a dark grey placeholder pillar on a dark brown
+background. REPAINT THIS PILLAR IN PLACE. Its outline, the width of
+every section, the height of every part and every step of its base are
+FINAL — the finished pillar must match IMAGE 1's silhouette exactly,
+edge for edge. Do not widen, narrow, add or remove any part.
+IMAGE 2 = MATERIAL AND DETAIL: the finished hand-painted stone pillar —
+copy its stone blocks, capital details, spike ornament, horns, brazier
+and fire, and colours.
+IMAGE 3 = STONE STYLE for the base: heavy, chunky, weathered blocks.
+IMAGE 4 = 3/4 view of the same greybox — use it ONLY to understand
+which parts project forward.
+```
+
+- 柱腳石塊「太碎 / 中等 / 太大」用 **每排塊數** 控制:中段 2–3 塊、底座 3–4 塊最剛好。
+- 合成後背景不均:腳本按灰模輪廓重建純咖啡底 + 火盆柔光。
+
+### B 款:中段火盆 + 小火窗(5 張圖,紅框定位圖)
+
+小火窗位置靠**紅框定位圖**;英文版火窗偏高,改用中文提示詞明寫「在底座階梯正上方,不可以往上移」後成功。
+
+<img src="images/b15-76-pillarB-greybox.jpg" width="19%" alt="灰模 B"> <img src="images/b15-77-pillarB-fire-niche-final.jpg" width="19%" alt="B 定稿">
+
+### C 款:哥德雙柱(GPT Image 2.6)
+
+<img src="images/b15-78-twin-greybox.jpg" width="19%" alt="雙柱灰模"> <img src="images/b15-79-twin-style-ref.jpg" width="12%" alt="樣式"> <img src="images/b15-80-twin-grooves-spikes.jpg" width="19%" alt="溝槽與刺"> <img src="images/b15-81-twin-final.jpg" width="19%" alt="C 定稿">
+
+第一版多了柱身溝槽和腰部尖刺 → GPT 改寫成「No grooves, no recessed lines」「No horns, no spikes」,再挑三張合成。
+
+---
+
+## Part 12 — 新柱子融入橫向走廊(2026-12-04)
+
+<img src="images/b15-82-wall-new-pillars-bright.jpg" width="32%" alt="新柱子太亮"> <img src="images/b15-83-wall-pillars-toned.jpg" width="32%" alt="調色後"> <img src="images/b15-84-wall-final.jpg" width="32%" alt="新定稿">
+
+**踩坑:** 給「舊圖當色調參考」→ 舊柱子造型被抄回來。**只給一張圖**、用文字描述色調才成功:
+
+```text
+Change ONLY the colour and lighting of the stone pillars on the lower
+floor. Keep their exact shape, stone blocks, carvings, capitals,
+bands, bases and the braziers on them — do not redesign, add or remove
+anything.
+
+New colour and lighting for the pillars:
+- Base colour: the same dark charcoal stone with a cool purple-grey
+  tint as the brick wall right behind them — much darker and much less
+  orange than now. They should blend into the wall, not pop out.
+- Lighting: mostly in shadow. Only the edges and faces next to a
+  brazier fire or a lava fall catch warm orange light, strongest right
+  beside the fire and fading quickly away from it.
+- Pillars far from any fire stay dark, with just a faint warm rim on
+  one edge.
+- Same contrast and saturation as the wall.
+No purple light or purple glow.
+```
+
+待辦:新定稿裁掉上方截圖黑條、左下黑塊;破壞版 / 直向 / TURN 以新定稿為樣式範例。
+
 
 ## 踩坑總表
 
@@ -963,6 +1272,16 @@ and the layout of all eight views. Do not crop or zoom.
 | 22 | de-lit 偏紫紅、白帶沒變灰 | 隨機性 | 連跑多張挑最好;剩下 PS 收 |
 | 23 | 寶石太大 | 相對尺寸詞 | 比例錨定(碗高 1/3、完全在碗口下) |
 | 24 | 寶石像貼紙 | 無接觸陰影、光源不一致 | INTEGRATION + LIGHTING 兩段,跑完遮罩只取寶石 |
+| 25 | 彩窗多色被認為主題錯亂 | 窗戶是熔岩主題的核心符號 | 窗戶只在熔岩色譜裡變「溫度」,換色交給小面積點綴(燈條) |
+| 26 | 窗戶範圍被放大、窗邊尖角被改(連 5 次) | AI 全圖重畫,prompt 守不住範圍 | 開口遮罩合成,只取玻璃;上層窗扣掉欄杆 |
+| 27 | 彩窗像黏土 | 平塗色塊 | 腳本補透光、斑駁、邊緣光澤、石框受光 |
+| 28 | 紅框被畫進結果 | 上傳的圖帶標記 | 上傳乾淨版,標記另做定位圖 |
+| 29 | 要「不對稱」卻得到對稱 | 同一段 prompt 殘留 `mirror-symmetrical` | 刪掉矛盾句 |
+| 30 | 換臉後臉變小 | AI 重新設計整尊 | 剪下放大合成,再請 AI 只收接縫 |
+| 31 | 雕飾太碎 / 太空 | 細節數量沒限制 | 「約 5–10 個大形狀」+ 一個主剪影 |
+| 32 | 柱身變磚牆、柱腳讀錯 | 底圖是材質圖,灰模只是參考 | 灰模去背壓暗換咖啡底,當 IMAGE 1 |
+| 33 | 給舊圖當色調參考,舊造型被抄回來 | 參考圖造型滲漏 | 只給一張圖,用文字描述色調 |
+| 34 | 鐵鍊插進牆裡 | 沒描述固定方式 | 示意稿畫紅勾 + 寫明方底板、鉚釘、鐵環 |
 
 ---
 
