@@ -36,6 +36,7 @@
 | **B11 月夜 RPG 森林背景(風格 DNA + 衍生圖鎖句)** | [B11-moonlit-jrpg-forest-style-dna.md](B11-moonlit-jrpg-forest-style-dna.md) | ✅ 五層風格拆解 + 母題清單 + 逐字風格鎖句 + 平台路線;明亮夢幻 mid-key JRPG 風(與 B10 反向:暗部深藍通透不塗黑) |
 | **B12 跨圖天空移植(圖1 天空換成圖2 天空)** | [B12-sky-transplant.md](B12-sky-transplant.md) | ✅ NB2 雙參考只搬一層:BASE/SKY DONOR 標籤 + 地平線鐵幕 + 樹冠縫隙透空鎖 + 重調色進 BASE 色盤;含天空 UE5 質感 pass(定性句平移)與紅圈畫記編輯搬光源(原開發分支編 B8,合併時改號) |
 | **B13 寫實貼圖 → 手繪風格化(style transfer)** | [B13-handpainted-style-transfer.md](B13-handpainted-style-transfer.md) | ✅ 定版 + 七張套圖量產 — v3 定調/v4.2 量產兩段式 + master 色票板庫 + 逐字 prompt + 七次踩坑全歷程(生產區/查詢區雙結構;含成品圖) |
+| **B16 柱子三視圖重建(FRONT plate → 3/4 深度)** | [B16-pillar-turnaround-image-to-3d.md](B16-pillar-turnaround-image-to-3d.md) | 🚧 草稿:雙圖「設計 vs 相機/深度」解耦(IMAGE 1 設計源 / IMAGE 2 只借相機+深度,`Ignore its design`)+ 逐字 prompt(螢幕截斷前段)+ 三鎖(設計/相機/深度);承 B15 串,待補 prompt 尾段/成品圖/踩坑 |
 
 > 之後每拆一個資產(鐵欄杆、墓碑、枯樹…),就在對應群組的表加一列、連到對應的 `*.md`。
 
