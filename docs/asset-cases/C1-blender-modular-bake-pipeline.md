@@ -286,6 +286,7 @@ Scripting 分頁 → New → 貼上 → Run(或 Alt+P)。**全程在另存的測
 
 | 你想做的事 | 對 Claude 說 | 會發生什麼 |
 |---|---|---|
+| **新關卡從頭照做** | 「照模組 bake SOP」+ 填好 §0 開工表 | 讀 [SOP](SOP-modular-bake.md),告訴你可跳的步驟與要改的參數,一步一步帶 |
 | 新關卡模組要先驗燈光接縫(還沒有正式貼圖) | 「照 C1 做灰模驗接縫」+ 模組 Collection 名稱 | 照 7 步:合併 `_J` → 灰材質 → BakeUV → 修反面 → 算解析度 → bake → 自發光巡接縫 |
 | bake 出來某段整片死黑 | 「照 C1 修反面」 | Face Orientation 確認 → `04_fix_normals.py`(Walk 站到紅色前跑) |
 | 模組大小差很多,怕清晰度不一 | 「照 C1 算解析度」 | `05_bake_targets.py`,看 px/m 表、調 DENSITY |

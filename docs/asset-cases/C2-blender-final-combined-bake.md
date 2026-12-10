@@ -311,6 +311,7 @@
 
 | 你想做的事 | 對 Claude 說 | 會發生什麼 |
 |---|---|---|
+| **新關卡從頭照做** | 「照模組 bake SOP」+ 填好 §0 開工表 | 讀 [SOP](SOP-modular-bake.md),告訴你可跳的步驟與要改的參數,一步一步帶 |
 | 新關卡拿到正式貼圖,要出一物件一張的 FINAL 貼圖 | 「照 C2」或「照 C1+C2」+ 模組 Collection 名稱、引擎限制 | 00 檢查 → 02 試算 → 01 正式全部 → 03 TOGGLE 驗收 |
 | 某個模組 UV 太浪費、清晰度不一 | 「照 C2 跑檢查腳本」 | `00_check_uv_res.py` 分批 Concave 重排,看 px/m 表,必要時調 MAX_RES |
 | 怕算很久結果跟打光差很多 | 「照 C2 試算 <模組名>」 | `02_bake_quick_targets.py`(2048 / 64 samples) |

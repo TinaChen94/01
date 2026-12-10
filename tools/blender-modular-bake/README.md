@@ -1,5 +1,7 @@
 # blender-modular-bake — 模組化場景灰模 Bake 驗接縫
 
+📋 新關卡照做 → 開工清單 [`SOP-modular-bake.md`](../../docs/asset-cases/SOP-modular-bake.md)(本資料夾 = 其 A 段)
+
 完整說明、原理、踩坑:[`docs/asset-cases/C1-blender-modular-bake-pipeline.md`](../../docs/asset-cases/C1-blender-modular-bake-pipeline.md)
 
 Blender 4.x(Cycles)。全部在 **Scripting 分頁 → New → 貼上 → Run** 執行,**全程在另存的測試檔做**。

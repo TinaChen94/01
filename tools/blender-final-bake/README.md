@@ -1,5 +1,7 @@
 # blender-final-bake — 正式貼圖 → 單張 Combined Bake(古堡打光二版)
 
+📋 新關卡照做 → 開工清單 [`SOP-modular-bake.md`](../../docs/asset-cases/SOP-modular-bake.md)(本資料夾 = 其 B 段)
+
 完整說明、路線演進、踩坑:[`docs/asset-cases/C2-blender-final-combined-bake.md`](../../docs/asset-cases/C2-blender-final-combined-bake.md)
 (上游:[`C1`](../../docs/asset-cases/C1-blender-modular-bake-pipeline.md) 灰模驗接縫)
 

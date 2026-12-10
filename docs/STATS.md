@@ -176,12 +176,13 @@ python3 scripts/gen_stats.py --no-fetch # 離線(略過 git fetch)
 | `delight-pbr.md` | main | 2026-10-26 12:08 | 4 | 2026-12-08 13:51 | `01B7V59G5` |
 | `color_mask.py` | main | 2026-10-26 12:38 | 2 | 2026-10-26 12:39 | `017KFxVMr` |
 | `A12-door-color-range-mask.md` | main | 2026-10-26 12:39 | 1 | 2026-10-26 12:39 | `017KFxVMr` |
-| `C1-blender-modular-bake-pipeline.md` | main | 2026-10-28 05:31 | 5 | 2026-10-30 09:35 | `01BEBwyiU` |
-| `C2-blender-final-combined-bake.md` | main | 2026-10-30 09:12 | 5 | 2026-11-02 02:56 | `01BEBwyiU` |
+| `C1-blender-modular-bake-pipeline.md` | main | 2026-10-28 05:31 | 7 | 2026-12-10 02:49 | `01BEBwyiU` |
+| `C2-blender-final-combined-bake.md` | main | 2026-10-30 09:12 | 7 | 2026-12-10 02:49 | `01BEBwyiU` |
 | `B15-lava-fortress-wall-corridor-pillars.md` | main | 2026-11-13 05:25 | 5 | 2026-12-08 10:20 | `01W4Q9GoV` |
 | `A13-trap-props-saw-spike.md` | main | 2026-11-26 10:21 | 43 | 2026-11-27 10:27 | `01W4Q9GjM` |
 | `concept-to-3d-v2.md` | main | 2026-11-26 10:21 | 4 | 2026-12-08 13:51 | `01B7V59G5` |
 | `B16-pillar-turnaround-image-to-3d.md` | main | 2026-12-08 09:53 | 6 | 2026-12-08 13:40 | `01B7V59G5` |
+| `SOP-modular-bake.md` | main | 2026-12-10 02:49 | 1 | 2026-12-10 02:49 | `01BEBwyiU` |
 
 ### 成品圖
 
@@ -193,7 +194,7 @@ python3 scripts/gen_stats.py --no-fetch # 離線(略過 git fetch)
 
 | 分支 | 獨有 commit | 期間 |
 |---|---:|---|
-| main | 293 | 全部 merge 線 |
+| main | 295 | 全部 merge 線 |
 | claude/a10-a11-a2-assets-fv7p41 | 0 | — |
 | claude/adoring-lamport-sh6fgh | 7 | 2026-06-17 → 2026-06-23 |
 | claude/brave-gates-dxsif1 | 0 | — |
