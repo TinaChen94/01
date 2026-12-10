@@ -14,6 +14,8 @@
 - **全紀錄 — 線上文件版(古堡打光1+2內容:Q1~Q14 討論原文 + 腳本 + Gemini 解說):**
   [Google Docs](https://docs.google.com/document/d/1g2Q4WUa63tBAq5T58IAHFdzpmPzESFmj3_EH0RtsZZM/edit?tab=t.g2xtgg2thkm2#heading=h.k9cu2ipw3hrf)
 
+> 📋 **新關卡要照做 → 用開工清單 [SOP-modular-bake.md](SOP-modular-bake.md)**(本頁是原因與踩坑的完整紀錄)。
+
 **🔑 關鍵字:** `C1`、`灰模 bake`、`驗接縫`、`模組接縫`、`BakeUV`、`UV2`、`GREY_TEST`、
 `#767676`、`DENSITY`、`px/m`、`Diffuse bake`、`法線反面`、`Face Orientation`、`洋紅色貼圖`、
 `Blender bake pipeline`

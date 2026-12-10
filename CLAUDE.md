@@ -80,6 +80,10 @@
   使用者說「delight pbr」「delight」「AI PBR」「去光出 PBR」「照 AI PBR 配方」
   即指此 SOP(= 2 步驟:1 去打光 → 2 出 PBR 整套貼圖)— 先讀檔再動手。
 
+- **SOP 模組 bake** — `docs/asset-cases/SOP-modular-bake.md`:新關卡打光 bake 開工清單
+  (§0 開工表 → 參數表 → A 灰模驗接縫 / B 正式 Combined bake 勾選步驟 → 地板規則 → 卡住查表)。
+  使用者說「照模組 bake SOP」「新關卡 bake」「新關卡打光」即指此 — 先讀檔,再依 §0 開工表逐步引導。
+
 ## 進行中
 
 - **B13 — 寫實貼圖 → 手繪風格化(style transfer):✅ 定版 + 七張套圖量產**

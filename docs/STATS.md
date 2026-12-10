@@ -124,6 +124,7 @@ python3 scripts/gen_stats.py --no-fetch # 離線(略過 git fetch)
 
 | **模組化場景灰模 Bake 驗接縫**(拼好整場再 bake、中性灰 #767676、`_J` 合併 + BakeUV、法線反面雙階段修復、16 px/m 動態解析度、Diffuse 純光影 → EXR + 自發光巡接縫) | `docs/asset-cases/C1-blender-modular-bake-pipeline.md` + `tools/blender-modular-bake/` | `CLAUDE.md`「照 C1 / 照 C1+C2 / 灰模 bake 驗接縫」 | C1 |
 | **正式貼圖 → 單張 Combined Bake**(共用材質暫插 bake 節點、Concave 重排 + 實際 UV 面積算解析度、分批自動降級、暫時相機 Active Camera 治反光、試算→正式、版本號續跑、TOGGLE 對照) | `docs/asset-cases/C2-blender-final-combined-bake.md` + `tools/blender-final-bake/` | `CLAUDE.md`「照 C2 / 照 C1+C2 / Combined bake」 | C2 |
+| **模組化關卡打光 Bake SOP**(新關卡開工清單:開工表、參數表、灰模驗接縫 + 正式 Combined bake 勾選步驟、地板規則、卡住查表) | `docs/asset-cases/SOP-modular-bake.md`(細節連回 C1 / C2) | `CLAUDE.md`「照模組 bake SOP / 新關卡 bake」 | C1 + C2 |
 | **灰模當底圖重上材質**(灰模去背壓暗換底色當 IMAGE 1、材質圖當參考;設定稿只給材質;3/4 灰模判斷凸出) | `docs/asset-cases/B15-lava-fortress-wall-corridor-pillars.md` Part 11 + `SKILL.md`「灰模 / 設定稿四條鐵律」 | 「照 B15 灰模上材質」「拆掉這張概念圖」 | B15 |
 | **示意稿破壞版 + 遮罩守範圍**(色塊圖例:紅線鐵鍊 / 紅勾固定環 / 鐵灰崩塌 / 橘熔岩 / 貼天空破洞;局部改圖用開口遮罩只取遮罩內) | B15 Part 8–9 | 「照 B15 做破壞版」「照 B15 遮罩守範圍」 | B15 |
 | **主題內配色豐富化**(局部冷暖只冷柱子 + 兩側 + 天花板、熔岩溫度層次、點綴燈色、燈條關閉版) | B15 Part 7 | 「照 B15 調配色」 | B15 |

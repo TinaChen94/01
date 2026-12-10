@@ -12,6 +12,8 @@
   - C201(Q16 ~ Q1909:燈光整理、檢查腳本 v1~v3、腳本 A v1~v4):[Google Docs](https://docs.google.com/document/d/1g2Q4WUa63tBAq5T58IAHFdzpmPzESFmj3_EH0RtsZZM/edit?tab=t.jr0d9k8c43gf#heading=h.mqi2l4vjw5di)
   - C202(Q2001 ~ Q2113:檢視合成、AO、Combined bake 定案、切換 / 指定 / 試算腳本):[Google Docs](https://docs.google.com/document/d/1g2Q4WUa63tBAq5T58IAHFdzpmPzESFmj3_EH0RtsZZM/edit?tab=t.41ygjg1s8l63)
 
+> 📋 **新關卡要照做 → 用開工清單 [SOP-modular-bake.md](SOP-modular-bake.md)**(本頁是原因與踩坑的完整紀錄)。
+
 **🔑 關鍵字:** `C2`、`Combined bake`、`FINAL 貼圖`、`單張貼圖`、`一物件一張圖`、`共用材質 bake`、
 `__BAKE_TARGET__`、`暫時相機`、`Active Camera`、`EYE_HEIGHT`、`final_ver`、`VERSION`、`bake_res`、
 `Pack Islands Concave`、`8192`、`試算`、`切換檢查`、`TURN`
