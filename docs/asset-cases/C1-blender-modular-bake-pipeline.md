@@ -277,3 +277,15 @@ Scripting 分頁 → New → 貼上 → Run(或 Alt+P)。**全程在另存的測
 - ⬜ 漏併零件(FLAG / FOUNTAIN)視需要單獨處理。
 - ✅ 續篇 [C2](C2-blender-final-combined-bake.md):同事貼圖進來後的 COMBINED bake(GLOSSY 用暫時相機 @ 模組中心眼高)。
 - ⬜ C3:地板 36 塊分層烘焙(LIGHT / GLOSS / DETAIL / 場景 AO)+ PS 合成 + AI 細節對燒。
+
+---
+
+## 🪄 日後怎麼再用(新對話直接接續)
+
+| 你想做的事 | 對 Claude 說 | 會發生什麼 |
+|---|---|---|
+| 新關卡模組要先驗燈光接縫(還沒有正式貼圖) | 「照 C1 做灰模驗接縫」+ 模組 Collection 名稱 | 照 7 步:合併 `_J` → 灰材質 → BakeUV → 修反面 → 算解析度 → bake → 自發光巡接縫 |
+| bake 出來某段整片死黑 | 「照 C1 修反面」 | Face Orientation 確認 → `04_fix_normals.py`(Walk 站到紅色前跑) |
+| 模組大小差很多,怕清晰度不一 | 「照 C1 算解析度」 | `05_bake_targets.py`,看 px/m 表、調 DENSITY |
+| 畫面變洋紅色 / 換電腦後找不到圖 | 「照 C1 重新連結 bake 圖」 | `08_relink.py` |
+| 拿到正式貼圖要出單張貼圖 | 「照 C2」或「照 C1+C2」 | 接 [C2](C2-blender-final-combined-bake.md) 流程 |

@@ -302,3 +302,16 @@
 - ⬜ AO 是否要乘進最終圖(腳本已備:`opt_bake_ao.py`)。
 - ⬜ 地板換成正式材質後,建物 Combined 重 bake(VERSION + 1;見 §4.5)。
 - ⬜ C3:地板 36 塊分層烘焙(LIGHT / GLOSS / DETAIL / 場景 AO)+ PS 合成 + AI 細節對燒。
+
+---
+
+## 🪄 日後怎麼再用(新對話直接接續)
+
+| 你想做的事 | 對 Claude 說 | 會發生什麼 |
+|---|---|---|
+| 新關卡拿到正式貼圖,要出一物件一張的 FINAL 貼圖 | 「照 C2」或「照 C1+C2」+ 模組 Collection 名稱、引擎限制 | 00 檢查 → 02 試算 → 01 正式全部 → 03 TOGGLE 驗收 |
+| 某個模組 UV 太浪費、清晰度不一 | 「照 C2 跑檢查腳本」 | `00_check_uv_res.py` 分批 Concave 重排,看 px/m 表,必要時調 MAX_RES |
+| 怕算很久結果跟打光差很多 | 「照 C2 試算 <模組名>」 | `02_bake_quick_targets.py`(2048 / 64 samples) |
+| 只重算一個大模組(例 TURN) | 「照 C2 正式算 <模組名>」 | `01b_bake_final_targets.py`(自動備份 `_old.exr`) |
+| bake 結果整片發白 / 太黑 | 「照 C2 查反光」 | 檢查 Glossy 與 View From(Active Camera + 暫時相機)、鄰居是否還掛預覽材質 |
+| 地板材質換了,牆面要不要重 bake | 「照 C2 §4.5」 | 判斷影響程度、平均色折衷或 VERSION + 1 重 bake |
