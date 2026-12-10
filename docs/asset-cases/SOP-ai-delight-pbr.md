@@ -43,6 +43,19 @@
 3. 深凹處的**投影 / AO**
 4. 四周 / 底部的**暗角 vignette**;場景整體的**明暗漸層**
 
+### 2.1b 保 albedo、別壓成灰土(B16 血淚:扁平化慘敗 → 修法)
+去光**只去「光」,不去「材質 albedo」**。最大陷阱:prompt 寫 `perfectly even / flat / uniform
+brightness` + 單一目標色,再加 **creativity 偏高** → 模型會**整張重畫成一塊均勻灰、把刻痕 / 石紋 /
+立體起伏全抹掉**(變扁平向量貼紙)。四條防呆:
+1. **別寫** `flat / even / uniform` → 改 `shadowless, non-directional`。
+2. **明寫保留** `keep all texture / cracks / relief / painterly material`;**明令** `do NOT
+   flatten / smooth / redraw as a flat vector / cartoon / sticker`。
+3. **中性化給「有範圍的 HEX 色票」**(深縫 → 亮角,如 `#1F2024`→`#6E7177`),不是單一灰 →
+   立體明暗才留得住。
+4. **creativity 壓最低(~0.2)**。
+> 整組多件要同一材質 → 全部鎖**同一套母色票**(NB 無 seed,各自跑會各漂);worked example 見
+> [B16](B16-pillar-turnaround-image-to-3d.md)(柱子母色票 `#4D443A` → 骷髏 / 龕 / 窗框)。
+
 ### 2.2 去光模板(填 `[ASSET]` / `[刪除清單]` / `[保色或中性化]`)
 ```text
 From the attached image, keep the [ASSET] EXACTLY as-is (all geometry, proportions,

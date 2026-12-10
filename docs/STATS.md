@@ -69,6 +69,7 @@ python3 scripts/gen_stats.py --no-fetch # 離線(略過 git fetch)
 | **A10** | 苔蘚草地 | [C] 可平鋪 | base albedo ✅、未派生 PBR | 1 |
 | **A11** | 石板路 cobblestone | [C] 可平鋪 PBR | ⭐ PBR 全套 ✅(含 ORM / Blender bake / de-lit 校正) | 11 |
 | **A12** | 哥德雙開門 — 顏色範圍自動遮罩(紅色區域加強) | [A] 2D 局部調色 / 遮罩 | ✅(10-26,遮罩驗收) | 5 |
+| **A13** | 陷阱道具拆解 — 電鋸陷阱 + 尖刺陷阱(含軌道 tile、八角底座) | [A] concept→3D 拆件 + 程式修幾何 + 烘 UV | ✅(11-26,進 Unity) | 41 |
 | **B1-gothic** | 哥德陵墓 concept→3D(examples) | [B] 場景模組 | ⚠️ WIP、純 prompt、無圖 | 0 |
 | **B2-statue** | 青銅武將像 物件合成(examples) | [B] 物件合成 | ✅ 完成(森林 / 沼澤 2 變體) | 5 |
 | **B1-forest** | 夜霧森林地面背景 — 4K 放大 + 材質保真管線 | 品質 / 放大管線(game bg) | ✅ 已驗證(16 迭代;A/B 版 + 多場景反例) | 13 |
@@ -85,6 +86,8 @@ python3 scripts/gen_stats.py --no-fetch # 離線(略過 git fetch)
 | **B12** | 跨圖天空移植(只搬天空層 + 天空後製) | 雙參考合成 | ✅ | 4 |
 | **B13** | 寫實貼圖 → 手繪風格轉移(Ruined King 級) | style transfer | ✅ 定版 + 七套圖量產 | 20 |
 | **B14** | 半寫實暗黑森林地面 — 風格 DNA | 風格 DNA | ⚠️ 在 `image-style-analysis` 分支 | — |
+| **B15** | 熔岩要塞 — 正面牆 + 直向走道 + 柱子設定稿(de-lit 8 格板) | 灰盒→場景 / concept→3D | ✅ 牆、走道定稿;8 格板;第二階段配色/彩窗/破壞版/雕飾/柱子三款 | 84 |
+| **B16** | 哥德地城資產組(柱子→窗戶):3/4 三視圖重建 + 摳圖 + 去光鎖柱子母色票 | concept→3D / de-lit | 🟡 摳圖+去光三件驗證(骷髏✅/龕⚠️/窗框⚠️);**B15 下游**;去光扁平化慘敗→修法 | 24 |
 | **graveyard-props** | 墓園道具(欄杆 / 門柱 / 墓碑) | 去背 job | ⚠️ 墓碑待做、無圖入庫 | 0 |
 | **plants-cutout** | 立體寬葉植物去背(SAM 方框;苔蘚同色分不開) | 去背 job(純 matting) | ✅ 完成(透明母檔 + 橘底 + v1/v2 變體) | 5 |
 
@@ -113,34 +116,40 @@ python3 scripts/gen_stats.py --no-fetch # 離線(略過 git fetch)
 | **風格母本重打光公式**(兩段式:Phase 1 風格建檔一次 → Phase 2 場景重打光,可跨風格複用) | `docs/asset-cases/SOP-style-relight.md` | `CLAUDE.md`「照打光公式 / 打光公式 / 風格建檔」 | B10 首度驗證;`image-style-analysis` |
 | **風格 DNA 拆解 + 衍生鎖句**(色盤 / 光 / 筆觸 / 構圖文法 分層拆解 → 產同風格衍生圖) | `B10` / `B11` / `B14` 案例 | 「風格 DNA / 風格鎖句」 | B10 / B11 / B14 |
 | **顏色範圍自動遮罩**(HSV 門檻逐像素抓遮罩、只在遮罩內加強、保留 alpha;碎片化單色區不用手選) | `docs/asset-cases/A12-door-color-range-mask.md` + `tools/color-range-mask/color_mask.py` | 「照 A12 / 顏色遮罩 / 加強某色」 | A12 |
+| **陷阱道具程式修圖 / 烘貼圖**(圓鋸齒數等距、去接縫正圓、旋轉/鏡射對稱、tile 共用接縫變化型、從 OBJ 算正交底稿、正交圖烘進扇形 UV 防拉扯、古銅轉銀) | `docs/asset-cases/A13-trap-props-saw-spike.md` + `tools/trap-texture-tools/`(含 `bake-tool.html`) | 「照 A13 / 鋸齒等距 / 正圓修正 / 烘貼圖 / 正交底稿」 | A13 |
+| **EnvCube 環境貼圖(Unity 不受光 shader 金屬反射)**(丟一張場景截圖 → 手排燈位 + 截圖配色 → 2:1 / 鏡面球;反射預覽;Unity 自動匯入 Cube) | `tools/envcube-tool/` + A13〈EnvCube 建議〉〈工具化〉 | 「EnvCube / 環境貼圖 / 金屬反射」 | A13 |
+
+| **灰模當底圖重上材質**(灰模去背壓暗換底色當 IMAGE 1、材質圖當參考;設定稿只給材質;3/4 灰模判斷凸出) | `docs/asset-cases/B15-lava-fortress-wall-corridor-pillars.md` Part 11 + `SKILL.md`「灰模 / 設定稿四條鐵律」 | 「照 B15 灰模上材質」「拆掉這張概念圖」 | B15 |
+| **示意稿破壞版 + 遮罩守範圍**(色塊圖例:紅線鐵鍊 / 紅勾固定環 / 鐵灰崩塌 / 橘熔岩 / 貼天空破洞;局部改圖用開口遮罩只取遮罩內) | B15 Part 8–9 | 「照 B15 做破壞版」「照 B15 遮罩守範圍」 | B15 |
+| **主題內配色豐富化**(局部冷暖只冷柱子 + 兩側 + 天花板、熔岩溫度層次、點綴燈色、燈條關閉版) | B15 Part 7 | 「照 B15 調配色」 | B15 |
 
 ---
 
 ## 📈 自動統計
 
 <!-- AUTO:START -->
-> ⏱️ 自動產生於 `scripts/gen_stats.py`,掃描 11 個分支。異動次數 = 觸及該檔的 commit 數(含建立);時間為 UTC。
+> ⏱️ 自動產生於 `scripts/gen_stats.py`,掃描 14 個分支。異動次數 = 觸及該檔的 commit 數(含建立);時間為 UTC。
 
 ### 檔案統計(產生 / 異動 / 最後修改)
 
 | 檔案 | 所在分支 | 產生時間 | 異動次數 | 最後修改 | 最近 session |
 |---|---|---|---:|---|---|
 | `concept-to-3d-pipeline.md` | claude/inspiring-darwin-hm3u4u | 2026-06-22 14:42 | 18 | 2026-06-23 08:33 | `01B7V59G5` |
-| `SKILL.md` | claude/light-branches-background-removal-24n9sf | 2026-06-23 09:36 | 2 | 2026-06-23 12:01 | `01HFm82dQ` |
-| `A1-mausoleum.md` | claude/light-branches-background-removal-24n9sf | 2026-06-23 11:56 | 2 | 2026-06-23 12:28 | `01HFm82dQ` |
+| `concept-to-3d.md` | main | 2026-06-23 07:43 | 1 | 2026-06-23 07:43 | `014ecc8Bz` |
+| `SKILL.md` | main | 2026-06-23 09:36 | 2 | 2026-06-23 12:01 | `01HFm82dQ` |
+| `A1-mausoleum.md` | claude/plant-concept-breakdown-n8y1o1 | 2026-06-23 11:56 | 3 | 2026-07-31 05:05 | `015Te6zoy` |
 | `A10-A11-ground-tiles.md` | claude/trusting-knuth-f11ltb | 2026-06-23 13:15 | 5 | 2026-06-26 05:31 | `01MwFuhN6` |
-| `A2-buddhist-relief-wall.md` | claude/plant-concept-breakdown-n8y1o1 | 2026-07-10 14:40 | 2 | 2026-07-31 05:05 | `015Te6zoy` |
-| `B1-forest-bg-4k-detail.md` | main | 2026-07-10 14:40 | 2 | 2026-07-26 08:34 | `011YGmpRj` |
-| `B1-gothic-mausoleum.md` | main | 2026-07-10 14:40 | 1 | 2026-07-10 14:40 | `01NN4jy2a` |
-| `B2-greybox-module-pipeline.md` | main | 2026-07-10 14:40 | 3 | 2026-07-26 21:56 | `01Mcptxmy` |
-| `B2-statue-into-forest.md` | main | 2026-07-10 14:40 | 1 | 2026-07-10 14:40 | `01NN4jy2a` |
-| `B3-fenske-painterly-4k.md` | main | 2026-07-10 14:40 | 1 | 2026-07-10 14:40 | `01NN4jy2a` |
+| `A2-buddhist-relief-wall.md` | claude/plant-concept-breakdown-n8y1o1 | 2026-06-25 06:32 | 2 | 2026-07-31 05:05 | `015Te6zoy` |
+| `B1-gothic-mausoleum.md` | main | 2026-06-25 06:32 | 1 | 2026-06-25 06:32 | `01R1izqY5` |
+| `RECORD.md` | main | 2026-06-25 06:32 | 1 | 2026-06-25 06:32 | `01R1izqY5` |
+| `B2-statue-into-forest.md` | main | 2026-06-28 13:05 | 1 | 2026-06-28 13:05 | `01Gc5rJav` |
+| `README.md` | main | 2026-06-28 13:05 | 1 | 2026-06-28 13:05 | `01Gc5rJav` |
+| `depth-relight-pipeline.md` | main | 2026-06-28 15:34 | 1 | 2026-06-28 15:34 | `01Gc5rJav` |
+| `B1-forest-bg-4k-detail.md` | main | 2026-07-02 14:30 | 17 | 2026-07-26 08:34 | `011YGmpRj` |
+| `B2-greybox-module-pipeline.md` | main | 2026-07-03 11:00 | 5 | 2026-07-26 21:56 | `01Mcptxmy` |
+| `B3-fenske-painterly-4k.md` | main | 2026-07-03 16:51 | 3 | 2026-07-03 16:58 | `01MdNxesm` |
+| `README.md` | main | 2026-07-05 10:44 | 1 | 2026-07-05 10:44 | `01BPFFu8E` |
 | `B7-unreal-camera-port.md` | main | 2026-07-10 14:40 | 18 | 2026-07-11 12:48 | `01NN4jy2a` |
-| `README.md` | main | 2026-07-10 14:40 | 1 | 2026-07-10 14:40 | `01NN4jy2a` |
-| `README.md` | main | 2026-07-10 14:40 | 1 | 2026-07-10 14:40 | `01NN4jy2a` |
-| `RECORD.md` | main | 2026-07-10 14:40 | 1 | 2026-07-10 14:40 | `01NN4jy2a` |
-| `concept-to-3d.md` | main | 2026-07-10 14:40 | 1 | 2026-07-10 14:40 | `01NN4jy2a` |
-| `depth-relight-pipeline.md` | main | 2026-07-10 14:40 | 1 | 2026-07-10 14:40 | `01NN4jy2a` |
 | `B6-three-camera-pipeline.md` | main | 2026-07-11 12:48 | 3 | 2026-07-26 08:45 | `01Mcptxmy` |
 | `A3-forest-tree-cutout-inpaint.md` | claude/plant-concept-breakdown-n8y1o1 | 2026-07-19 11:53 | 18 | 2026-07-31 05:05 | `015Te6zoy` |
 | `SOP-style-relight.md` | claude/image-style-analysis-72zhrh | 2026-07-20 04:03 | 21 | 2026-07-28 07:19 | `01QQg5a3h` |
@@ -157,32 +166,40 @@ python3 scripts/gen_stats.py --no-fetch # 離線(略過 git fetch)
 | `README.md` | main | 2026-09-02 04:04 | 1 | 2026-09-02 04:04 | `0139cX4Bb` |
 | `A4-castle-concept-decomposition.md` | main | 2026-10-25 17:09 | 13 | 2026-10-26 00:54 | `0139cX4Bb` |
 | `A5-castle-turnaround-image-to-3d.md` | main | 2026-10-25 19:23 | 22 | 2026-10-26 06:59 | `0139cX4Bb` |
-| `concept-to-3d-v2.md` | main | 2026-10-26 06:57 | 1 | 2026-10-26 06:57 | `0139cX4Bb` |
+| `concept-to-3d-v2.md` | main | 2026-10-26 06:57 | 8 | 2026-11-27 09:40 | `01W4Q9GjM` |
 | `SOP-ai-delight-pbr.md` | main | 2026-10-26 10:59 | 10 | 2026-10-26 12:31 | `01JNKQQWf` |
 | `delight-pbr.md` | main | 2026-10-26 12:08 | 3 | 2026-10-26 12:20 | `01JNKQQWf` |
 | `color_mask.py` | main | 2026-10-26 12:38 | 2 | 2026-10-26 12:39 | `017KFxVMr` |
 | `A12-door-color-range-mask.md` | main | 2026-10-26 12:39 | 1 | 2026-10-26 12:39 | `017KFxVMr` |
+| `C1-blender-modular-bake-pipeline.md` | claude/epic-mccarthy-x5fxnv | 2026-10-28 05:31 | 5 | 2026-10-30 09:35 | `01BEBwyiU` |
+| `C2-blender-final-combined-bake.md` | claude/epic-mccarthy-x5fxnv | 2026-10-30 09:12 | 5 | 2026-11-02 02:56 | `01BEBwyiU` |
+| `B15-lava-fortress-wall-corridor-pillars.md` | main | 2026-11-13 05:25 | 3 | 2026-12-08 00:41 | `01W4Q9GoV` |
+| `A13-trap-props-saw-spike.md` | main | 2026-11-26 09:28 | 55 | 2026-11-27 10:27 | `01W4Q9GjM` |
+| `B16-pillar-turnaround-image-to-3d.md` | claude/brave-gates-dxsif1 | 2026-12-08 09:53 | 1 | 2026-12-08 09:53 | `01B7V59G5` |
 
 ### 成品圖
 
-- **不重複圖檔(blob)**:283 張
+- **不重複圖檔(blob)**:458 張
 - **依案例**:A1 哥德陵墓 2 · A10 苔蘚草地 1 · A11 石板路 11 · A2 佛教浮雕牆 6
-- **各分支圖檔數(含複本)**:claude/a10-a11-a2-assets-fv7p41 299 · claude/great-davinci-7u4stk 304 · claude/image-style-analysis-72zhrh 191 · claude/light-branches-background-removal-24n9sf 30 · claude/object-placement-lighting-6gat9k 25 · claude/plant-concept-breakdown-n8y1o1 191 · claude/trusting-knuth-f11ltb 14 · claude/unity-camera-unreal-export-m50ht8 100 · main 304
+- **各分支圖檔數(含複本)**:claude/a10-a11-a2-assets-fv7p41 299 · claude/brave-gates-dxsif1 304 · claude/epic-mccarthy-x5fxnv 304 · claude/fervent-galileo-x97qm3 479 · claude/great-davinci-7u4stk 304 · claude/image-style-analysis-72zhrh 191 · claude/light-branches-background-removal-24n9sf 30 · claude/object-placement-lighting-6gat9k 25 · claude/plant-concept-breakdown-n8y1o1 191 · claude/trusting-knuth-f11ltb 14 · claude/unity-camera-unreal-export-m50ht8 100 · main 479
 
 ### 各分支貢獻(相對 main 的獨有 commit)
 
 | 分支 | 獨有 commit | 期間 |
 |---|---:|---|
-| main | 239 | 全部 merge 線 |
+| main | 399 | 全部 merge 線 |
 | claude/a10-a11-a2-assets-fv7p41 | 0 | — |
-| claude/adoring-lamport-sh6fgh | 7 | 2026-06-17 → 2026-06-23 |
+| claude/adoring-lamport-sh6fgh | 1 | 2026-06-23 → 2026-06-23 |
+| claude/brave-gates-dxsif1 | 1 | 2026-12-08 → 2026-12-08 |
+| claude/epic-mccarthy-x5fxnv | 12 | 2026-10-28 → 2026-11-02 |
+| claude/fervent-galileo-x97qm3 | 0 | — |
 | claude/great-davinci-7u4stk | 0 | — |
 | claude/image-style-analysis-72zhrh | 10 | 2026-07-28 → 2026-07-28 |
-| claude/inspiring-darwin-hm3u4u | 21 | 2026-06-17 → 2026-06-23 |
-| claude/light-branches-background-removal-24n9sf | 36 | 2026-06-17 → 2026-07-01 |
-| claude/object-placement-lighting-6gat9k | 31 | 2026-06-17 → 2026-06-28 |
+| claude/inspiring-darwin-hm3u4u | 19 | 2026-06-22 → 2026-06-23 |
+| claude/light-branches-background-removal-24n9sf | 5 | 2026-06-30 → 2026-07-01 |
+| claude/object-placement-lighting-6gat9k | 1 | 2026-06-28 → 2026-06-28 |
 | claude/plant-concept-breakdown-n8y1o1 | 11 | 2026-07-31 → 2026-07-31 |
-| claude/trusting-knuth-f11ltb | 14 | 2026-06-17 → 2026-06-26 |
+| claude/trusting-knuth-f11ltb | 6 | 2026-06-23 → 2026-06-26 |
 | claude/unity-camera-unreal-export-m50ht8 | 0 | — |
 
 <!-- AUTO:END -->
