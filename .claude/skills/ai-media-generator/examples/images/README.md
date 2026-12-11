@@ -21,4 +21,4 @@
 | `nb3-flow-chat-split-r2-transparent.png` | 第 2 輪加「給我透明背景 PNG檔」→ 3 張透明層,位置看起來保留;但頂部紅窗、小拱窗框**重複出現在兩層**,欄杆/地板帶遺失 |
 | `nb3-flow-image-extract-depth-layers.webp` | Flow「Image Extract」工具:自動按**深度**拆 5 層(後牆 / 拱門 / 彩窗 / 柱子+欄杆 / 火盆),**工作解析度 512**,每層裁切 + X/Y 座標 |
 | `nb3-flow-image-extract-remix-pillars.png` | 遞迴拆法 A:柱子+欄杆層 Save to Flow Grid → 再跑 Image Extract → 三根柱子 + 欄杆分開(但另開 Remix 專案) |
-| `nb3-flow-image-extract-inplace-split-7layers.png` | 遞迴拆法 B(推薦):同一畫布選層按 ⅄ → 拆成「· Front / · Back」,一路拆到 7 層;並排同深度的三根柱子 ⅄ 分不開 |
+| `nb3-flow-image-extract-inplace-split-7layers.png` | 遞迴拆法 B(推薦):同一畫布選層按 ✂(拆層)→ 拆成「· Front / · Back」,一路拆到 7 層;並排同深度的三根柱子分不開。(⅄ 是合併) |

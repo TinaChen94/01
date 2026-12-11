@@ -55,7 +55,7 @@ Flow 有**兩條拆層路線**,用途不同:
 | | **A. 聊天代理**(專案內直接打指令) | **B. Image Extract 工具**(探索工具 → Nano Banana 3 tools) |
 |---|---|---|
 | 怎麼切 | 照你**點名的物件** | 自動按**前後深度**(「separate into editable 3D depth layers」) |
-| 能控分組 | ✅ 能(但要寫層歸屬規則) | ❌ 同深度自動合併;靠「遞迴拆」補 |
+| 能控分組 | ✅ 能(但要寫層歸屬規則) | ❌ 同深度自動合併;靠 ✂ 遞迴拆補 |
 | 背景 | **不講就白底**;要寫「透明背景 PNG」 | 透明 |
 | 解析度 | 高(下載 PNG ≈ 6 MB) | **工作解析度 512**;每層有 **Upscale layer**(倍率待確認) |
 | 位置 | 第 2 輪(透明)看起來保留原位;第 1 輪(白底)被重新裁切 | 每層裁切成小圖 + X/Y 座標(相對父層) |
@@ -78,16 +78,18 @@ Flow 有**兩條拆層路線**,用途不同:
 **B. Image Extract 的同畫布遞迴拆法(推薦流程)**
 ```
 原圖 → Image Extract(自動分出幾個深度層;欄杆、火盆都抓得到)
-     → 選某一層 → 按 Layers 面板的 ⅄ 按鈕 → 原地拆成「<層名> · Front / · Back」(一次一層,可一路往下拆)
-     → 並排、同深度的物件(如三根柱子)⅄ 分不開 → 試 ✂(待測),或 Save to Flow Grid → 另開 Image Extract 再拆
+     → 選某一層 → 按 Layers 面板的 ✂(Split "…" into smaller layers)→ 原地拆成「<層名> · Front / · Back」(一次一層,可一路往下拆)
+     → 並排、同深度的物件(如三根柱子)✂ 按深度切分不開 → Save to Flow Grid → 另開 Image Extract 再拆(已驗證可分開三根柱子)
+     → 拆太碎 → Shift 選 2 層以上按 ⅄(Select 2 or more layers to merge)合併
      → 需要的層 → Upscale layer → Download PNG / Export
 ```
 - 實測結果:5 層 → 遞迴後 **7 層**(火盆 / 柱子 / 欄杆 / 前牆拱框 / 後拱窗框 / 彩窗 / 後牆+紅窗),構成完整 2.5D 視差組。
 - 每層面板:Replace image、**逐層 prompt 編輯**、版本(v1…)、Position X/Y、Scale、Opacity、Feather、Upscale layer;畫布有 Depth 滑桿、Explode / 2D View。
 - 單層選單:**Save to Flow Grid**(存回 Flow 再加工)/ **Download PNG**。
 - 工具可 **Remix**:開「Tool 建構工具」(含程式碼分頁),可用文字要求改工具本身,例如:「Export 加選項:每層輸出成跟原畫布一樣大的透明 PNG(物件留在原位),打包 ZIP」(未實測)。
-- ⚠️ 位置是**相對父層**:另開 Remix 再拆時,原畫布座標 = 父層 X/Y + 子層 X/Y;同畫布 ⅄ 拆不用自己算。
-- 待確認:Upscale 倍率與是否重畫細節、Export 格式(是否整張畫布大小)、✂ 能否切並排物件。
+- ⚠️ 位置是**相對父層**:另開 Remix 再拆時,原畫布座標 = 父層 X/Y + 子層 X/Y;同畫布 ✂ 拆不用自己算。
+- 按鈕對照(工具提示文字):**✂ = 拆層**、**⅄ = 合併**(需選 2 層以上)、+ = 新增層。
+- 待確認:Upscale 倍率與是否重畫細節、Export 格式(是否整張畫布大小)、並排物件能否在同畫布內分開(例如對該層下逐層 prompt)。
 
 圖:`examples/images/nb3-flow-*.png/webp`(說明見 `examples/images/README.md`)。
 

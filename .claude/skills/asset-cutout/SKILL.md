@@ -39,7 +39,7 @@ description: 把概念圖 / AI 生成圖拆成可用的「去背資產」SOP。�
 | 模式 | 動原始像素? | 補被遮部分? | 保留原打光? | 怎麼下 | 何時選 |
 |---|---|---|---|---|---|
 | **1.3 NB3 原生拆層** | 每層重算,但守住位置 | ✅ 自動補畫 | ✅ 大致保留(飽和度可能偏高) | Flow 拆層工具,或 prompt 點名每一層 | 一次要多個資產層 |
-| **1.3b Flow Image Extract + ⅄ 遞迴拆** | 每層重算,512 工作解析度 | ✅ | ✅ | 自動按深度分層 → 選層按 ⅄ 拆 Front/Back,一路拆 | 2.5D 視差背景、前後景分層(並排同深度物件分不開) |
+| **1.3b Flow Image Extract + ✂ 遞迴拆** | 每層重算,512 工作解析度 | ✅ | ✅ | 自動按深度分層 → 選層按 ✂ 拆 Front/Back,一路拆(⅄ = 合併) | 2.5D 視差背景、前後景分層(並排同深度物件要 Save to Flow Grid 再拆) |
 | **1.4 整張改 → 差分切層** | 只動目標 | — | ✅ 連影子/受光一起帶 | 「Edit the full image. Change ONLY X. Keep everything else pixel-identical」→ 原圖與結果差分 | 要「物件+影子」的透明層、要可開關的光源層 |
 
 逐字 prompt(對齊守句 / 拆層 / 差分)→ `ai-media-generator` 的 `references/nano-banana.md` §3.3。

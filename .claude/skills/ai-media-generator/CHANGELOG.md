@@ -6,7 +6,7 @@ All notable changes to this skill are documented here.
 
 User's hands-on Flow tests on the same gothic wall, recorded in `references/nano-banana.md` §3.2.1 with 5 screenshots in `examples/images/`:
 - Flow chat agent: rewrites "拆層 1/2/3" into N single-layer extractions; white background unless transparency is asked; elements duplicated across layers, unnamed elements lost → added a layer-ownership prompt (not yet run).
-- Image Extract tool: automatic depth-plane split at 512 working resolution with per-layer Upscale, versions, prompt edit, X/Y; in-place recursive split via the ⅄ button ("· Front / · Back") went from 5 to 7 layers; side-by-side same-depth objects need ✂ (untested) or Save to Flow Grid → re-extract; tools can be remixed via the Tool builder.
+- Image Extract tool: automatic depth-plane split at 512 working resolution with per-layer Upscale, versions, prompt edit, X/Y; in-place recursive split via the ✂ button (⅄ = merge, corrected same day) ("· Front / · Back") went from 5 to 7 layers; side-by-side same-depth objects need Save to Flow Grid → re-extract; tools can be remixed via the Tool builder.
 - asset-cutout: mode 1.3b row.
 
 ---
