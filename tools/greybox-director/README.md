@@ -6,9 +6,9 @@
 |---|---|---|
 | M1 | 左右對照框架：參考圖 / 3D 同比例、三分線、焦段（36mm 垂直片幅）、疊圖、複製為 Blender 相機 | ✅ |
 | M2 | 場景清單：JSON 規則（repeat / mirrorX / scatter）、9 組集合開關、集合分色、點選查規則、頁內改清單重建 | ✅ |
-| M3 | 相機對位（反解參考相機、錨點比對） | 待做 |
+| M3 | 相機對位：點選建立錨點、Levenberg–Marquardt 反解（位置/方向/焦段，可鎖焦段）、錨點誤差表與綠黃紅燈 | ✅ |
 | M4 | 檢視模式（Notan、剪影、集合分色、投影原圖） | 待做 |
 | M5 | 輸出（paintover 底圖包、GLB、多視角聯排） | 待做 |
 
 - `greybox-director.html`：成品，雙擊即開（需連網載入 three.js r147）
-- `src/m1-template.html`、`src/m2-template.html`：各關原始碼，`__REF__` 會被替換成內嵌的參考圖（練習題用 `docs/asset-cases/images/b15-15-corridor-concept.jpg`）
+- `src/m1~m3-template.html`：各關原始碼，`__REF__` 會被替換成內嵌的參考圖（練習題用 `docs/asset-cases/images/b15-15-corridor-concept.jpg`）
