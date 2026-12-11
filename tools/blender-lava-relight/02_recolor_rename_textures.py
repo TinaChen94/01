@@ -41,7 +41,7 @@ TARGETS = {
     "M_WINDOW_Base_color":  ("#6E201C", 1.0, True),   # ③ 平光暗紅
     "M_WINDOW_Emissive":    ("#FF7A1E", 1.0, False),  # ③ 熔岩橘,只換色相、亮度不動
     "M_FOUTAIN_Base_color": ("#4D443A", 1.0, True),   # ④ 沒有噴泉可刪掉這行
-    # "M_ASSET_Base_color" 不改:旗子/地毯/金飾混在同一張,整張換色會糊成一色
+    "M_ASSET_Base_color":   ("#4D443A", 0.6, False),  # ⑤ 多色混一張:只拉 60% 色相、亮度不動,保留部分原色差
 }
 
 EXTS = (".png", ".tga", ".jpg", ".jpeg", ".tif", ".tiff", ".exr", ".bmp")
