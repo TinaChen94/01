@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>灰盒導演台 M3</title>
-<meta name="claude:search" content="灰盒導演台第三關：相機對位。在 3D 灰盒和概念圖上各點一個對應位置成為錨點，工具用最小平方法反解出相機位置、方向與焦段，並列出每個錨點的誤差表（綠黃紅燈）。保留場景清單、集合開關、疊圖與 Blender 相機輸出。類似 camera matching / fSpy。深色工具介面，類似 camera matching / blockout 對位工具。">
+<title>灰盒導演台 M4</title>
+<meta name="claude:search" content="灰盒導演台第四關：檢視模式。3D 灰盒可切換材質、白模、剪影、集合分色、結構線框與投影原圖（把概念圖從參考鏡頭投影到灰盒上，換角度檢查拉扯與看不到的區域）；概念圖與 3D 可一起轉成灰階或 2／3 階 Notan 明暗分塊，門檻可調。保留相機對位錨點、場景清單與 Blender 相機輸出。深色工具介面，類似 camera matching / blockout 對位工具。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -92,13 +92,26 @@ body.picking3d #glBox{outline:2px solid var(--acc)}
 .an .e{font:12.5px "JetBrains Mono",monospace;text-align:right}
 .an button{min-height:28px;padding:0;font-size:14px;grid-row:1 / 3;grid-column:4}
 #mode{font-size:13px;color:var(--acc);min-height:18px;margin:6px 0 0}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.views button{font-size:13px;padding:4px 6px;min-height:36px}
+.lbl{display:flex;justify-content:space-between;font-size:13px;margin-top:6px}
+.lbl span{font:12px "JetBrains Mono",monospace;color:var(--mute)}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px;min-height:32px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+#viewNote{font-size:13px}
+.n-gl #gl{filter:var(--nf)}.n-ref #refImg,.n-ref #ovl{filter:var(--nf)}
 @media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.stage{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="fGray" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"/></filter>
+ <filter id="fNotan" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"/>
+  <feComponentTransfer><feFuncR type="discrete" class="nf"/><feFuncG type="discrete" class="nf"/><feFuncB type="discrete" class="nf"/></feComponentTransfer></filter>
+</svg>
 <header>
- <h1>灰盒導演台 · M3 相機對位</h1>
+ <h1>灰盒導演台 · M4 檢視模式</h1>
  <p>熔岩走廊練習題 · 3D 畫面：左鍵旋轉、右鍵平移、滾輪推拉</p>
 </header>
 <div class="wrap">
@@ -119,6 +132,22 @@ body.picking3d #glBox{outline:2px solid var(--acc)}
  </main>
  <aside class="panel">
   <section>
+   <h2>檢視模式 <span id="viewName">材質</span></h2>
+   <div class="views" id="views">
+    <button type="button" data-v="orig" class="on">材質</button><button type="button" data-v="clay">白模</button><button type="button" data-v="sil">剪影 <kbd>B</kbd></button>
+    <button type="button" data-v="tint">集合分色 <kbd>C</kbd></button><button type="button" data-v="wire">結構線框</button><button type="button" data-v="proj">投影原圖 <kbd>P</kbd></button>
+   </div>
+   <p class="hint" id="viewNote"></p>
+   <h2 style="margin-top:12px">明度檢查（Notan） <span id="nName">關</span></h2>
+   <div class="row" id="notan"><button type="button" data-n="0" class="on">關</button><button type="button" data-n="1">灰階</button><button type="button" data-n="2">2 階</button><button type="button" data-n="3">3 階</button></div>
+   <div class="lbl"><label for="t1">暗部門檻</label><span id="t1v">0.40</span></div>
+   <input type="range" id="t1" min="0.05" max="0.95" step="0.01" value="0.40">
+   <div class="lbl"><label for="t2">亮部門檻（3 階）</label><span id="t2v">0.68</span></div>
+   <input type="range" id="t2" min="0.05" max="0.95" step="0.01" value="0.68">
+   <label class="chk"><input type="checkbox" id="nRef" checked> 參考圖一起轉 Notan</label>
+   <p class="hint">門檻用 sRGB 亮度（0 黑 – 1 白）計，兩邊用同一組門檻。按 <kbd>N</kbd> 依序切換。</p>
+  </section>
+  <section>
    <h2>相機對位 <span id="anCount">–</span></h2>
    <div class="big" id="errBig">–</div>
    <div class="row"><button type="button" id="bAdd">加錨點 <kbd>A</kbd></button><button type="button" id="bSolve">反解相機 <kbd>S</kbd></button></div>
@@ -130,7 +159,7 @@ body.picking3d #glBox{outline:2px solid var(--acc)}
   <section>
    <h2>場景集合 <span id="colSum">–</span></h2>
    <div class="cols" id="cols"></div>
-   <div class="row" style="margin-top:8px"><button type="button" id="bAll">全部顯示</button><button type="button" id="bTint">集合分色 <kbd>C</kbd></button></div>
+   <div class="row" style="margin-top:8px"><button type="button" id="bAll">全部顯示</button></div>
    <p id="pick" class="hint">點 3D 裡的物件，看它來自清單的哪一條規則。</p>
   </section>
   <section>
@@ -166,16 +195,16 @@ body.picking3d #glBox{outline:2px solid var(--acc)}
   </section>
   <section>
    <h2>快捷鍵</h2>
-   <dl class="keys"><dt><kbd>1</kbd></dt><dd>回到參考鏡頭</dd><dt><kbd>V</kbd></dt><dd>疊圖開／關</dd><dt><kbd>G</kbd></dt><dd>三分線開／關</dd><dt><kbd>C</kbd></dt><dd>集合分色開／關</dd><dt><kbd>A</kbd></dt><dd>加錨點（Esc 取消）</dd><dt><kbd>S</kbd></dt><dd>反解相機</dd></dl>
+   <dl class="keys"><dt><kbd>1</kbd></dt><dd>回到參考鏡頭</dd><dt><kbd>V</kbd></dt><dd>疊圖開／關</dd><dt><kbd>G</kbd></dt><dd>三分線開／關</dd><dt><kbd>C</kbd></dt><dd>集合分色開／關</dd><dt><kbd>B</kbd></dt><dd>剪影開／關</dd><dt><kbd>P</kbd></dt><dd>投影原圖開／關</dd><dt><kbd>N</kbd></dt><dd>Notan：關 → 灰階 → 2 階 → 3 階</dd><dt><kbd>A</kbd></dt><dd>加錨點（Esc 取消）</dd><dt><kbd>S</kbd></dt><dd>反解相機</dd></dl>
   </section>
   <section>
    <details open>
     <summary>這一關的 4 個觀念</summary>
     <ol>
-     <li><b>錨點 = 一組對應。</b>3D 裡的一個點，配上它在概念圖上的位置。要挑兩邊都認得出來的地方：柱腳、牆角、火焰，不要挑一片模糊的霧。</li>
-     <li><b>反解相機 = 反過來找相機。</b>平常是「相機 → 畫面」；這裡是已知畫面上的位置，找出一台相機讓所有錨點都投影到對的位置。用的是最小平方法：一直微調，直到總誤差最小。</li>
-     <li><b>數未知數。</b>相機有 6 個未知數：位置 3 個、方向 2 個、焦段 1 個。每個錨點提供 2 條式子（x、y），所以至少要 4 個錨點；按「鎖焦段」只剩 5 個未知數，3 個錨點就夠。錨點要分散、有遠有近，擠在一起會解不穩。</li>
-     <li><b>解完還有紅燈，是模型的問題，不是相機的問題。</b>真實案例：做這關時，我一開始照 M2 把火盆放在 5.8m 高，怎麼解最大誤差都還有 0.3。回頭量概念圖才發現，火盆其實只離地約 2m，而且鏡頭很低（約 0.85m，仰拍）。改清單把火盆降到 2m 後，6 個錨點全綠。「對相機 ↔ 改模型」來回幾次，就是對位的真正流程。</li>
+     <li><b>先看形，再看細節。</b>剪影把所有東西塗黑、背景塗白，只剩輪廓。概念圖的天際線（斷拱、迴廊、柱頂）和灰盒的剪影對得上，構圖才算成立；輪廓不對，細節做再多也救不回來。</li>
+     <li><b>Notan 看明暗的「大塊」。</b>把畫面壓成 2 或 3 個明度，看暗塊、亮塊落在哪裡。概念圖是中間亮（熔岩）、兩側暗（柱子）。灰盒還沒打光，明暗不會一樣，這正好告訴你之後打光要達到什麼目標。兩邊一定要用同一組門檻，比較才公平。</li>
+     <li><b>投影原圖 = 把概念圖當幻燈片打上去。</b>從參考鏡頭（M3 解出的那台）把概念圖投到灰盒上，然後轉到別的角度看：貼得平順的面，形體是對的；被拉成長條的面，是概念圖幾乎沒畫到的角度；<b>藍灰斜紋</b>是被擋住、概念圖根本看不到的地方，要自己補設計。所以投影必須先有對準的相機，這關的預設鏡頭已經是 M3 解好的。</li>
+     <li><b>白模看體積，線框看結構，分色看分組。</b>白模拿掉顏色，只看光影體積；線框看零件怎麼切、哪裡太密；集合分色就是下一關 M5 要輸出的分割遮罩（seg），給 ControlNet 或繪師用。</li>
     </ol>
    </details>
   </section>
@@ -192,7 +221,7 @@ const $ = id => document.getElementById(id);
 // mat: glow（火焰、熔岩瀑布）/ lava（熔岩地，暗一點）；不寫 = 中性灰
 const R7 = { n: 8, step: [0, 0, -7] };
 const DEFAULT_SCENE = {
-  camera: { pos: [0, 1.6, 6], tgt: [0, 4.5, -40], f: 24 },
+  camera: { pos: [0.049, 0.854, 7.055], tgt: [-0.11, 2.871, -12.842], f: 46.2 }, // M3 反解結果
   // 錨點：p3 = 3D 座標，uv = 在概念圖上的位置（左上 0,0、右下 1,1）
   anchors: [
     { name: '左前柱腳', p3: [-4.7, 0, -0.7], uv: [0.071, 0.758] },
@@ -240,7 +269,7 @@ const DEFAULT_SCENE = {
       { shape: 'box', size: [5, 26, 1], pos: [10, 13, -140], mat: 'glow' } ] }
   ]
 };
-const STORE = 'gbd-m3-scene';
+const STORE = 'gbd-m4-scene';
 let SCENE = DEFAULT_SCENE;
 try { const s = localStorage.getItem(STORE); if (s) SCENE = JSON.parse(s); } catch (e) { SCENE = DEFAULT_SCENE; }
 // 清單排版：每條規則一行，方便閱讀和修改
@@ -324,7 +353,7 @@ function main() {
     lava: new THREE.MeshStandardMaterial({ color: 0x2a1a12, emissive: 0xc4400f, emissiveIntensity: 0.6, roughness: 1 })
   };
   const root = new THREE.Group(); scene.add(root);
-  const hidden = new Set(); let tint = false, picked = null;
+  const hidden = new Set(); let picked = null;
   const sel = new THREE.BoxHelper(undefined, 0xff6a1a); sel.visible = false; scene.add(sel);
   const D2R = Math.PI / 180, V = a => new THREE.Vector3(...a);
   function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
@@ -380,10 +409,10 @@ function main() {
       });
       counts.push([col, c]); next.add(g);
     });
-    root.traverse(o => o.geometry && o.geometry.dispose());
+    root.traverse(o => o.geometry && o.geometry.dispose()); edgeCache = new Map();
     root.clear(); root.add(...next.children);
     SCENE = data; if (!Array.isArray(SCENE.anchors)) SCENE.anchors = []; setMode(null); picked = null; sel.visible = false; $('pick').textContent = '點 3D 裡的物件，看它來自清單的哪一條規則。';
-    renderCols(counts); applyVis(); applyTint(); if (setFocalRef) refreshAnchors(true);
+    renderCols(counts); applyVis(); applyView(); if (setFocalRef) refreshAnchors(true);
   }
   function renderCols(counts) {
     $('cols').innerHTML = '';
@@ -402,17 +431,100 @@ function main() {
     for (const b of $('cols').children) b.classList.toggle('off', hidden.has(b.dataset.id));
     if (picked && !picked.parent.visible) { picked = null; sel.visible = false; }
   }
-  const tintMats = {};
-  function applyTint() {
-    root.traverse(o => { if (!o.isMesh) return; const c = o.userData.col.color;
-      o.material = tint ? (tintMats[c] ||= new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 })) : o.userData.base; });
-    $('bTint').classList.toggle('on', tint);
+  // ── 檢視模式 ──
+  let view = 'orig';
+  const VIEWS = { orig: ['材質', '中性灰模型，火焰與熔岩發光。'], clay: ['白模', '全部改成白色，只看光影和體積。'],
+    sil: ['剪影', '物件全黑、背景全白，只看輪廓。和左邊概念圖的天際線比對。'], tint: ['集合分色', '每個集合一種顏色，就是 M5 要輸出的分割遮罩。'],
+    wire: ['結構線框', '白模加上邊線，看零件怎麼切、哪裡太密。'], proj: ['投影原圖', '從參考鏡頭把概念圖投上去。轉到別的角度看拉扯；藍灰斜紋 = 概念圖看不到的地方。'] };
+  const tintMats = {}, clayMat = new THREE.MeshStandardMaterial({ color: 0xe8e8e8, roughness: 1 });
+  const silMat = new THREE.MeshBasicMaterial({ color: 0x000000 }), lineMat = new THREE.LineBasicMaterial({ color: 0x2b2d33 });
+  let edgeCache = new Map();
+  // 投影機：參考鏡頭 + 深度圖（判斷哪裡被擋住）
+  const projCam = new THREE.PerspectiveCamera(50, 1, 0.5, 600);
+  let depthRT = null;
+  function ensureRT() { // 比例變了就重建（r147 的 setSize 不會同步深度貼圖）
+    const h = Math.round(1024 / ar); if (depthRT && depthRT.height === h) return;
+    if (depthRT) { depthRT.depthTexture.dispose(); depthRT.dispose(); }
+    depthRT = new THREE.WebGLRenderTarget(1024, h);
+    depthRT.depthTexture = new THREE.DepthTexture(1024, h); depthRT.depthTexture.type = THREE.UnsignedIntType;
+    projMat.uniforms.depthMap.value = depthRT.depthTexture;
   }
+  const depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false });
+  // 貼圖要用不在頁面上的 Image：頁面上的 <img> 的 width 是顯示寬度，three 會配錯貼圖大小
+  const refTex = new THREE.Texture();
+  const markTex = () => { const im = new Image(); im.onload = () => { refTex.dispose(); refTex.image = im; refTex.needsUpdate = true; }; im.src = $('refImg').src; };
+  $('refImg').addEventListener('load', markTex); markTex();
+  const projMat = new THREE.ShaderMaterial({
+    uniforms: { map: { value: refTex }, depthMap: { value: null }, projView: { value: new THREE.Matrix4() }, projPos: { value: new THREE.Vector3() }, near: { value: 0.5 }, far: { value: 600 } },
+    vertexShader: `varying vec3 vW; varying vec3 vN;
+      void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform sampler2D map; uniform sampler2D depthMap; uniform mat4 projView; uniform vec3 projPos; uniform float near; uniform float far;
+      varying vec3 vW; varying vec3 vN;
+      float lin(float d){ float z = d * 2.0 - 1.0; return 2.0 * near * far / (far + near - z * (far - near)); }
+      void main(){
+        vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+        float lam = 0.45 + 0.55 * max(dot(n, normalize(vec3(0.4, 0.9, 0.5))), 0.0);
+        vec3 col = vec3(0.32) * lam;
+        vec4 c = projView * vec4(vW, 1.0); vec3 ndc = c.xyz / c.w; vec2 uv = ndc.xy * 0.5 + 0.5;
+        if (c.w > 0.0 && uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0 && ndc.z <= 1.0) {
+          float here = lin(ndc.z * 0.5 + 0.5), front = lin(texture2D(depthMap, uv).x);
+          bool facing = dot(n, normalize(projPos - vW)) > 0.02;
+          if (here <= front + 0.03 + here * 0.01 && facing) col = texture2D(map, uv).rgb;
+          else { float s = step(0.5, fract((gl_FragCoord.x + gl_FragCoord.y) / 14.0)); col = mix(vec3(0.30, 0.36, 0.46), vec3(0.42, 0.48, 0.58), s) * lam; }
+        }
+        gl_FragColor = vec4(col, 1.0);
+      }`
+  });
+  function updateProjector() {
+    const c = SCENE.camera || DEFAULT_SCENE.camera;
+    projCam.position.fromArray(c.pos); projCam.up.set(0, 1, 0); projCam.lookAt(new THREE.Vector3(...c.tgt));
+    projCam.fov = fovOf(c.f); projCam.aspect = ar; projCam.updateProjectionMatrix(); projCam.updateMatrixWorld();
+    projMat.uniforms.projView.value.multiplyMatrices(projCam.projectionMatrix, projCam.matrixWorldInverse);
+    projMat.uniforms.projPos.value.copy(projCam.position);
+    ensureRT();
+    scene.overrideMaterial = depthOnly; const sv = sel.visible; sel.visible = false;
+    renderer.setRenderTarget(depthRT); renderer.render(scene, projCam); renderer.setRenderTarget(null);
+    scene.overrideMaterial = null; sel.visible = sv;
+  }
+  function edgesOf(geo) { if (!edgeCache.has(geo)) edgeCache.set(geo, new THREE.EdgesGeometry(geo, 25)); return edgeCache.get(geo); }
+  function applyView() {
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      const c = o.userData.col.color;
+      o.material = view === 'clay' || view === 'wire' ? clayMat : view === 'sil' ? silMat : view === 'proj' ? projMat
+        : view === 'tint' ? (tintMats[c] ||= new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 })) : o.userData.base;
+      if (view === 'wire' && !o.userData.edge) { o.userData.edge = new THREE.LineSegments(edgesOf(o.geometry), lineMat); o.add(o.userData.edge); }
+      if (o.userData.edge) o.userData.edge.visible = view === 'wire';
+    });
+    const sil = view === 'sil';
+    scene.background.set(sil ? 0xffffff : 0x24262b); scene.fog = sil || view === 'proj' ? null : fogObj;
+    for (const b of $('views').children) b.classList.toggle('on', b.dataset.v === view);
+    $('viewName').textContent = VIEWS[view][0]; $('viewNote').textContent = VIEWS[view][1];
+  }
+  const fogObj = scene.fog;
+  function setView(v) { view = v; applyView(); }
+  $('views').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+  const toggleView = v => setView(view === v ? 'orig' : v);
+  // Notan：SVG 濾鏡，3D 畫布和參考圖用同一個
+  let notan = 0;
+  function applyNotan() {
+    const t1 = +$('t1').value, t2 = Math.max(+$('t2').value, t1 + 0.01);
+    $('t1v').textContent = t1.toFixed(2); $('t2v').textContent = (+$('t2').value).toFixed(2);
+    const tv = Array.from({ length: 100 }, (_, i) => { const v = (i + 0.5) / 100; return notan === 2 ? (v < t1 ? 0 : 1) : (v < t1 ? 0 : v < t2 ? 0.5 : 1); }).join(' ');
+    document.querySelectorAll('.nf').forEach(f => f.setAttribute('tableValues', tv));
+    const css = notan === 0 ? 'none' : notan === 1 ? 'url(#fGray)' : 'url(#fNotan)';
+    document.body.style.setProperty('--nf', css);
+    document.body.classList.toggle('n-gl', notan > 0); document.body.classList.toggle('n-ref', notan > 0 && $('nRef').checked);
+    for (const b of $('notan').children) b.classList.toggle('on', +b.dataset.n === notan);
+    $('nName').textContent = ['關', '灰階', '2 階', '3 階'][notan];
+    $('t2').disabled = notan !== 3;
+  }
+  $('notan').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { notan = +b.dataset.n; applyNotan(); } });
+  for (const id of ['t1', 't2', 'nRef']) $(id).addEventListener('input', applyNotan);
+  applyNotan();
   $('cols').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
     const id = b.dataset.id; hidden.has(id) ? hidden.delete(id) : hidden.add(id); applyVis(); });
   $('bAll').addEventListener('click', () => { hidden.clear(); applyVis(); });
-  const toggleTint = () => { tint = !tint; applyTint(); };
-  $('bTint').addEventListener('click', toggleTint);
 
   // 點選：沒拖曳才算點擊
   const ray = new THREE.Raycaster(); let down = null;
@@ -421,7 +533,7 @@ function main() {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 || e.button !== 0) return;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, cam);
-    const hit = ray.intersectObjects(root.children.filter(g => g.visible), true)[0];
+    const hit = ray.intersectObjects(root.children.filter(g => g.visible), true).find(h => h.object.isMesh);
     if (mode === 'pick3d') {
       if (!hit) { setMode('pick3d', '沒點到物件，再點一次 3D 裡的位置。'); return; }
       const q = hit.point; setMode({ p3: [q.x, q.y, q.z].map(v => Math.round(v * 100) / 100), from: hit.object.userData.col.name }); return;
@@ -636,7 +748,10 @@ function main() {
     if (k === '1') goRef();
     else if (k === 'v') setOvl(+$('ovlOp').value > 0 ? 0 : 50);
     else if (k === 'g') toggleThirds();
-    else if (k === 'c') toggleTint();
+    else if (k === 'c') toggleView('tint');
+    else if (k === 'b') toggleView('sil');
+    else if (k === 'p') toggleView('proj');
+    else if (k === 'n') { notan = (notan + 1) % 4; applyNotan(); }
     else if (k === 'a') setMode(mode ? null : 'pick3d');
     else if (k === 's') solve();
     else if (k === 'escape') setMode(null);
@@ -645,7 +760,7 @@ function main() {
   $('glMsg').hidden = true;
   goRef(); resize(); refreshAnchors(true);
   let tick = 0;
-  (function loop() { requestAnimationFrame(loop); if (lost) return; if (ctl.update() || ++tick % 30 === 0) refreshAnchors(false); renderer.render(scene, cam); })();
+  (function loop() { requestAnimationFrame(loop); if (lost) return; if (ctl.update() || ++tick % 30 === 0) refreshAnchors(false); if (view === 'proj') updateProjector(); renderer.render(scene, cam); })();
 }
 
 if (window.THREE && THREE.OrbitControls) {
