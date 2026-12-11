@@ -2,6 +2,18 @@
 
 All notable changes to this skill are documented here.
 
+## [1.9.0] - 2026-12-11 — Nano Banana 3 上線:官方能力 + 平台路線 + NB3 積木 + 模型版本表
+
+Sources: Google Blog (2026-12-08, NB3 launch + "Bringing Nano Banana 3 to Google Flow"); EvoLinkAI/Awesome-Nano-Banana-3-usecases-library (494 community cases, 74 with prompts) incl. its bundled nano-banana-live2d / nano-banana-parallax skills (tested data); user's own Leonardo layer-split test.
+
+- `references/nano-banana.md`: new §🆕 Nano Banana 3 — official capability table (object isolation, layer split with hidden-area fill, native transparency, HEX/font, SVG, multi-turn consistency, native 1K/2K → 8K upscale, 14 refs, Style Packs, Adobe/Figma/Comfy/UE integrations); **platform routes** (Leonardo = NB2 single-image edit, no layers — user screenshot `examples/images/nb3-leonardo-layer-split-test.webp`; Flow/Gemini/API = full NB3); copy-paste blocks (alignment guard, layer split, full-image edit → difference cut, crop-zoom for small targets, foreground occluder lock with `no white rim light`, one change per turn); QA numbers (silhouette clip, registration ≤12, holes <1.2%); traps table (transparency → square canvas, fake checkerboard, saturation shift, HEX ≠ sampled); perception maps marked unverified (repo rules on AI depth / normal-from-height unchanged); **case → NB3 substitute table** (A1/A13/B1/B2/B4/B5/B8/B12/B13/B16/SOP AI PBR — case files untouched; write back only after A/B).
+- `references/model-picker.md`: new **model version table with last-confirmed date** (NB3 ✅; Seedream 5.5 / MJ 8.2·V9 / Flux 3.1 / Ideogram 4.6 / Qwen Image 3.0 etc. 🟡 community-only, not adopted); NB3 card; decision-tree + naming rows.
+- `references/selector.md`: edit row → NB3 (Flow/Gemini) with Leonardo NB2 fallback; new layer-split / transparent-asset row.
+- `SKILL.md`: description + image index + must-read pointer for NB3 / layer split / difference cut.
+- `asset-cutout` skill: §1.3 NB3 modes (1.3 native layer split, 1.4 difference cut), NB3 checklist, Leonardo one-layer-per-request fallback; new trigger words.
+
+---
+
 ## [1.8.6] - 2026-06-10 — OiiOii 大量實測「全部做」：一致性系統 + 拉片復刻 + 3 模型對比
 
 Completed all 3 remaining OiiOii test areas the user asked for (全部做).

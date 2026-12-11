@@ -1,6 +1,6 @@
 ---
 name: ai-media-generator
-description: 為使用者產生高品質的 AI 生圖、生影片、生音樂提示詞，並在需要時透過瀏覽器自動化實際送到目標平台。涵蓋 OiiOii、Kling 3.0/O-series、Seedance 2.0 pro、Suno v5.5、Seedream 5.0/4.0、Vidu Q3、Midjourney V8.1、Flux 1.1 Pro / Kontext、Runway Gen-4.5 / Aleph、Google Veo 3.1、Ideogram 3、Nano Banana Pro、Stable Diffusion 3.5（⚠️ OpenAI Sora 2 已於 2026-04-26 停運，API 撐到 2026-09-24，預設改推 Runway/Veo/Kling）。只要使用者提到「AI 生圖」「AI 影片」「AI 音樂」「做 MV」「做 storyboard」「寫 prompt 給 XXX」「我想用 Kling/Suno/Midjourney/Runway/Veo...」「幫我操作 OiiOii / 即夢 / 可靈」「txt2img / img2video / 文生圖 / 文生影片 / 圖生影片」「角色一致性」「多鏡頭分鏡」「運鏡」「結果有瑕疵 / 不夠精緻 / 怎麼修」「把概念圖拆成 3D 資產 / concept→3D / 三視圖重建 / turnaround / model sheet / 正交立面 / image-to-3D 參考圖 / 拆概念圖出物件 / 我要自己建模加貼圖 / 烘貼圖 / 正面圖烘進 UV」，或任何跟上述平台或影像/影片/音樂生成工作流相關的任務，都要用這個 skill。即使他們沒講明平台，只要任務是要餵給某個生成模型的 prompt，就用這個 skill 幫他們選對的平台、寫對的格式。
+description: 為使用者產生高品質的 AI 生圖、生影片、生音樂提示詞，並在需要時透過瀏覽器自動化實際送到目標平台。涵蓋 OiiOii、Kling 3.0/O-series、Seedance 2.0 pro、Suno v5.5、Seedream 5.0/4.0、Vidu Q3、Midjourney V8.1、Flux 1.1 Pro / Kontext、Runway Gen-4.5 / Aleph、Google Veo 3.1、Ideogram 3、Nano Banana 3 / Pro（NB3 拆層/透明/物件隔離）、Stable Diffusion 3.5（⚠️ OpenAI Sora 2 已於 2026-04-26 停運，API 撐到 2026-09-24，預設改推 Runway/Veo/Kling）。只要使用者提到「AI 生圖」「AI 影片」「AI 音樂」「做 MV」「做 storyboard」「寫 prompt 給 XXX」「我想用 Kling/Suno/Midjourney/Runway/Veo...」「幫我操作 OiiOii / 即夢 / 可靈」「txt2img / img2video / 文生圖 / 文生影片 / 圖生影片」「角色一致性」「多鏡頭分鏡」「運鏡」「結果有瑕疵 / 不夠精緻 / 怎麼修」「把概念圖拆成 3D 資產 / concept→3D / 三視圖重建 / turnaround / model sheet / 正交立面 / image-to-3D 參考圖 / 拆概念圖出物件 / 我要自己建模加貼圖 / 烘貼圖 / 正面圖烘進 UV」，或任何跟上述平台或影像/影片/音樂生成工作流相關的任務，都要用這個 skill。即使他們沒講明平台，只要任務是要餵給某個生成模型的 prompt，就用這個 skill 幫他們選對的平台、寫對的格式。
 ---
 
 # AI Media Generator
@@ -213,13 +213,15 @@ Prompt 寫完問自己：
 - ⚠️ OpenAI Sora 2 → [references/sora.md](references/sora.md)（**已停運** — app 2026-04-26 關，API 2026-09-24 關。讀此檔只為了解替代方案；新任務改用 Veo/Gemini Omni/Runway/Kling）
 
 **圖片 (Image)**
-- Nano Banana Pro / Gemini Flash Image（文字渲染 + 角色一致 + 多圖合成最強）→ [references/nano-banana.md](references/nano-banana.md)
+- 🆕 **Nano Banana 3**（2026-12-08；拆圖層 + 原生透明 + 物件隔離局部改 + SVG + HEX；**只在 Flow / Gemini / API，Leonardo 沒有**）/ Nano Banana 2·Pro（文字渲染 + 角色一致 + 多圖合成）→ [references/nano-banana.md](references/nano-banana.md)（NB3 在 §🆕 Nano Banana 3）
 - **GPT Image 2.6 Flare / Sunburst**（OpenAI；Flare 快速迭代、Sunburst 細節；尺寸 16 倍數 / 1:3~3:1 / 最大 3840×2160；同一套多圖定位 prompt 實測與 NB 同級）→ [references/gpt-image.md](references/gpt-image.md)
 - Seedream 5.0 / 4.0 → [references/seedream.md](references/seedream.md)
 - Midjourney V8.1 / niji 7（⚠️ `--oref` 為 V7-only） → [references/midjourney.md](references/midjourney.md)
 - Flux 1.1 Pro / Kontext → [references/flux.md](references/flux.md)
 - Ideogram 3 → [references/ideogram.md](references/ideogram.md)
 - Stable Diffusion 3.5 / SDXL → [references/stable-diffusion.md](references/stable-diffusion.md)
+
+> **🆕🍌 Nano Banana 3 / 拆圖層 / 透明資產 / 只改某物件其他不動 / 差分切層 / 「Leonardo 能不能拆層」→ 必讀 [references/nano-banana.md §🆕 Nano Banana 3](references/nano-banana.md)**（官方能力 + 平台路線（Leonardo=NB2 舊式單張 vs Flow/Gemini=NB3）+ 逐字積木（對齊守句 / 拆層 / 整張只改 X→差分 / 裁切放大 / 前景鎖句）+ 陷阱 + **案例→NB3 可替代步驟表**）。**鐵律：已驗證的 A/B/C 案例配方照舊跑 Leonardo，不擅自換 NB3；NB3 替代步驟先 A/B 實測，成功才回寫案例。開工前看 [model-picker.md 版本表](references/model-picker.md) 的最後確認日期。**
 
 > **🧱 拆概念圖 / concept→3D / 三視圖重建 / image-to-3D reference plate → 必讀 [references/concept-to-3d-v2.md](references/concept-to-3d-v2.md)**（image-grounded extract SOP + **雙軌 保光影/de-lit** + 正交鎖 + 正交三視勝利模板 + 一致性協議;V1 原版保留 [concept-to-3d.md](references/concept-to-3d.md)）。**禁止用純文字重述物件。**
 

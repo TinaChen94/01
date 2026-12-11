@@ -6,6 +6,28 @@
 
 ---
 
+## 📅 模型版本表(最後確認日期)
+
+> **用法:** 開工前看「最後確認」欄 —— **超過約 3 個月沒確認的模型,先查有沒有新版**再寫 prompt。
+> 狀態:✅ 官方來源確認 ｜ 🟡 只見於社群比較案例(版本名存在,但規格未查證)｜ ⬜ 本次來源未涵蓋,沿用舊資料。
+> 本 skill 內文寫的是「skill 現有版本」;🟡 欄的新版本**不會自動取代**舊資料,實測後才改卡片。
+
+| 模型 | skill 現有版本 | 已知最新版本 | 狀態 | 最後確認 | 來源 |
+|---|---|---|---|---|---|
+| Nano Banana(Google) | NB2 / Pro | **Nano Banana 3**(2026-12-08) | ✅ | 2026-12-11 | Google Blog;詳見 [nano-banana.md §NB3](nano-banana.md) |
+| Nano Banana 中間版 | — | NB 2.1、NB 2 Lite | 🟡 | 2026-12-11 | 社群案例 #146 #225 |
+| GPT Image(OpenAI) | 2.6 Flare / Sunburst | 同左 | ✅ | 2026-11 | [gpt-image.md](gpt-image.md) |
+| Seedream(字節) | 5.0 / 4.5 | **5.5** | 🟡 | 2026-12-11 | 社群案例 #254 #370 |
+| Midjourney | V8.1 / niji 7 | **8.2**、**V9** | 🟡 | 2026-12-11 | 社群案例 #254 #355 #413 |
+| Flux(BFL) | 1.1 Pro / Kontext | **3.1 Medium** | 🟡 | 2026-12-11 | 社群案例 #373 |
+| Ideogram | 3 | **4.6** | 🟡 | 2026-12-11 | 社群案例 #377 |
+| Qwen Image(阿里) | — | 3.0 | 🟡 | 2026-12-11 | 社群案例 #314 |
+| Wan Image | — | 2.5 | 🟡 | 2026-12-11 | 社群案例 #276 |
+| Leonardo 內建 NB | NB2 | NB2(**無 NB3 拆層/透明**) | ✅ 使用者實測 | 2026-12-11 | [nano-banana.md §3.2](nano-banana.md) |
+| 影片模型(Veo / Kling / Seedance / Runway…) | 見各卡 | — | ⬜ | 2026-06 | 下次查證時補 |
+
+社群案例 = EvoLinkAI/Awesome-Nano-Banana-3-usecases-library 的比較類案例卡(2026-12-09~10 收錄)。
+
 ## 0. 30 秒決策樹
 
 ```
@@ -22,6 +44,7 @@
 　 ❌ Sora 2 已停運（2026-04），勿選
 
 圖片？
+├─ 🆕 拆圖層 / 原生透明資產 / 物件隔離局部改 / SVG → Nano Banana 3（Flow / Gemini；⚠️ Leonardo 沒有）
 ├─ 要圖內精準文字（海報/包裝/logo）→ Ideogram 3 / Nano Banana Pro / GPT-4o
 ├─ 旗艦寫實 + 4K + 世界知識 → Nano Banana Pro（OiiOii = Oii Nano Pro）
 ├─ 亞洲人美學 / 中文理解 → Seedream 5.0
@@ -104,6 +127,13 @@
 
 ## 🖼 圖片模型卡
 
+### 🆕 Nano Banana 3（Google，2026-12-08）— 精準編輯旗艦
+- **最強：** 物件隔離（點/圈/文字選取，其餘不動）、**拆圖層並補畫被遮部分**、原生透明 PNG、HEX 改色、SVG（文字可編輯）、多輪一致、最多 14 張參考圖；原生 1K/2K，可放大到 8K。
+- **招牌技巧：** 先下「對齊守句」（同畫布/構圖/像素位置）；要某元素層時用「改整張只改 X」再差分；小目標先裁切放大；一次只改一件事。
+- **何時選：** 拆概念圖、透明資產、局部改不想動到其他地方、套圖批次改。
+- **在哪用：** Google Flow（影像編輯器 + Flow Tools）、Gemini app、AI Studio / API、Adobe / Figma Weave / Comfy / UE（陸續）。**Leonardo 沒有 NB3 能力**。
+- 完整寫法、陷阱、案例替代表 → [nano-banana.md §🆕 Nano Banana 3](nano-banana.md)
+
 ### Nano Banana Pro（Google，= OiiOii「Oii Nano Pro」）— 圖像旗艦
 - **最強：** 4K + **文字渲染冠軍** + 世界知識（grounding Google Search）+ 圖編輯。
 - **招牌技巧：** 拒絕「tag 湯」，用完整句像創意總監下指令（Subject/Composition/Action/Location/Style）；目標文字用**引號**包 + 指定字型（`"URBAN EXPLORER" in bold white sans-serif`）；可當升頻器（小圖 + `Upscale to 4K`）；80% 對了用對話改別重生。
@@ -150,6 +180,7 @@
 | Kling 3.0 Omni / O3 | 參考驅動影片（吃 video ref）| 快手 |
 | Kling O1 | 統一生成+編輯引擎（首尾幀）| 快手 |
 | GPT-4o（o=omni）| 多模態 LLM（非影片生成器）| OpenAI |
+| Nano Banana 3 | 精準編輯旗艦（拆層/透明/SVG）| Google |
 | Nano Banana Pro | 旗艦圖像（4K/文字）| Google |
 | Oii Nano Pro | OiiOii 對 Nano Banana Pro 的介面名 | OiiOii 聚合 |
 | Genie 3 | 互動世界模型（可走動，非影片）| Google |

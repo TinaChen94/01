@@ -27,7 +27,8 @@
 | 圖裡有中英文字 (海報、梗圖、標題) | **Seedream 4.5/5** (中英) 或 **Nano Banana Pro** (英文海報) | Ideogram 3 | Seedream 中英都強；Nano Banana Pro 文字業界第一；Ideogram 英文準但中文弱 |
 | 寫實人像、攝影感 | **Flux 1.1 Pro** | Nano Banana Pro / Midjourney v7 (--raw) | Flux 皮膚質感最真；Nano Banana Pro 近接 Flux 水準且可編輯 |
 | 藝術風格、插畫、氛圍 | **Midjourney v7** | Seedream / Nano Banana | Midjourney 美感預設值高 |
-| 編輯既有圖片 (局部改、換衣、換背景) | **Nano Banana (Gemini)** 或 **Flux Kontext** | Seedream 4.0 editing | Nano Banana 對話式編輯最直覺；Kontext 技術最精；兩者皆優 |
+| 編輯既有圖片 (局部改、換衣、換背景) | **🆕 Nano Banana 3**（Flow/Gemini，物件隔離其餘不動）或 **Flux Kontext** | Nano Banana 2（Leonardo）/ Seedream editing | NB3 官方主打「只改選取物件」；Leonardo 上仍是 NB2 舊式編輯 |
+| 🆕 拆圖層 / 透明資產 / 從圖摳主體 | **Nano Banana 3**（Flow 拆層工具 / Gemini） | asset-cutout 的 matting / Kontext | NB3 會補畫被遮部分、原生 RGBA；⚠️ 見 [nano-banana.md §3.5 陷阱](nano-banana.md) |
 | 角色一致性多張圖 (storyboard) | **Nano Banana Pro** (最多 5 人不用 fine-tune) | Midjourney v7 --oref / Seedream reference | Nano Banana Pro 目前業界角色一致性最強 |
 | 多圖融合 (blend 角色+物件+場景) | **Nano Banana Pro** (原生多圖) | Midjourney --oref 多張 | Nano Banana Pro 原生 blend 最靈活 |
 | 本地 / 開源 / ComfyUI | **Stable Diffusion 3.5** | Flux dev (open weights) | 唯二有完整開源生態 |
