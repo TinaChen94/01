@@ -35,3 +35,4 @@
 | `nb3-gemini-split-3-pillars.webp` | 柱子層:三根柱子分開、火盆處補畫;**頂部簷口橫條與牆壁層重複** |
 | `nb3-gemini-split-4-brazier.webp` | 火盆層:含半透明光暈 |
 | `nb3-gemini-split-5-recomposite.webp` | 四層疊回:位置與原圖一致;唯一錯誤 = 窗前欄杆被彩窗蓋住 |
+| `nb3-flow-download-png-centered-misplaced.png` | 單層 Download PNG 後在 PS 疊合:每層被置中貼上 → 欄杆跑到中段、柱子上移;原因 = 下載是裁切圖、X/Y 未帶出 |

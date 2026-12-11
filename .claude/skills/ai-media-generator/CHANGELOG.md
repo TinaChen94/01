@@ -2,6 +2,12 @@
 
 All notable changes to this skill are documented here.
 
+## [1.9.5] - 2026-12-11 — Flow 單層 Download PNG 會丟位置
+
+- Per-layer Download PNG gives the cropped layer only; X/Y is not carried, PS pastes centered → misplaced stack (verified by the centering math). Place by the panel X/Y or pad to full canvas; Export behaviour pending. Also: brazier layer gained a stand not in the original. asset-cutout checklist item 8. Screenshot added.
+
+---
+
 ## [1.9.4] - 2026-12-11 — 更正:Image Extract 位置跑掉 = 手動拖動被記住
 
 - The drift recorded in 1.9.2 was traced by the user to an accidental layer drag that the tool persisted; after "重設工具並清除媒體" and a re-run, positions were correct. Rewrote the bullet: lock layers after extraction, per-layer Position Reset, full reset clears layers (Save to Flow Grid first); AI-caused drift now marked unproven; split grouping still differs per run. Route table updated. New screenshot.
