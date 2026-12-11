@@ -2,6 +2,15 @@
 
 All notable changes to this skill are documented here.
 
+## [1.9.1] - 2026-12-11 — NB3 Flow 拆層實測(聊天代理 vs Image Extract + 同畫布遞迴拆)
+
+User's hands-on Flow tests on the same gothic wall, recorded in `references/nano-banana.md` §3.2.1 with 5 screenshots in `examples/images/`:
+- Flow chat agent: rewrites "拆層 1/2/3" into N single-layer extractions; white background unless transparency is asked; elements duplicated across layers, unnamed elements lost → added a layer-ownership prompt (not yet run).
+- Image Extract tool: automatic depth-plane split at 512 working resolution with per-layer Upscale, versions, prompt edit, X/Y; in-place recursive split via the ⅄ button ("· Front / · Back") went from 5 to 7 layers; side-by-side same-depth objects need ✂ (untested) or Save to Flow Grid → re-extract; tools can be remixed via the Tool builder.
+- asset-cutout: mode 1.3b row.
+
+---
+
 ## [1.9.0] - 2026-12-11 — Nano Banana 3 上線:官方能力 + 平台路線 + NB3 積木 + 模型版本表
 
 Sources: Google Blog (2026-12-08, NB3 launch + "Bringing Nano Banana 3 to Google Flow"); EvoLinkAI/Awesome-Nano-Banana-3-usecases-library (494 community cases, 74 with prompts) incl. its bundled nano-banana-live2d / nano-banana-parallax skills (tested data); user's own Leonardo layer-split test.
