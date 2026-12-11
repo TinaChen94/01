@@ -224,3 +224,26 @@ N. 〔光源物件〕：〔本體 + 光暈〕。
 
 - 說「**照 D1**」「**D1 拆層**」「**Gemini 拆層**」「**NB3 拆層模板**」→ 讀本檔 §3 模板 + §4 checklist,替換成新圖的元素清單後給你完整指令。
 - 說「**照 D1 用 Flow**」→ 走 §1.3 Image Extract 流程(✂ 拆、Export flattened PNG 匯出)。
+
+## 相關連結
+
+**本案例相關檔案(main)**
+- 案例索引(D 群):[README.md](README.md)
+- NB3 skill 說明(§3.2.0~3.2.2 拆層實測與定版指令):[nano-banana.md](../../.claude/skills/ai-media-generator/references/nano-banana.md)
+- 模型版本表:[model-picker.md](../../.claude/skills/ai-media-generator/references/model-picker.md)
+- asset-cutout skill(§1.3 NB3 拆層模式):[SKILL.md](../../.claude/skills/asset-cutout/SKILL.md)
+- skill 更新紀錄(1.9.0~1.10.0):[CHANGELOG.md](../../.claude/skills/ai-media-generator/CHANGELOG.md)
+- 統計表:[STATS.md](../STATS.md)
+- 測試圖:`images/d1-*`
+
+**修改紀錄**
+- 開發分支 commit:https://github.com/TinaChen94/01/commits/claude/trusting-dirac-fpfem8
+- 推上 main 的差異:https://github.com/TinaChen94/01/compare/032f026...41e0bd8
+
+**外部參考**
+- NB3 案例庫(EvoLink):https://github.com/EvoLinkAI/Awesome-Nano-Banana-3-usecases-library
+- 案例庫簡中 README:https://github.com/EvoLinkAI/Awesome-Nano-Banana-3-usecases-library/blob/main/README_zh-CN.md
+- Google 官方 NB3 文章(2026-12-08):https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/
+
+**原始對話**
+- https://claude.ai/code/session_01W4Q9GjvJVGKToxLnc8AQ2S
