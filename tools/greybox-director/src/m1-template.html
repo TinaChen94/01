@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灰盒導演台 M1</title>
+<meta name="claude:search" content="灰盒導演台第一關：左邊放概念圖、右邊放可旋轉的 3D 灰盒走廊，兩邊同比例、同三分線。可換參考圖、調焦段、把參考圖半透明疊在 3D 上比對，並把相機複製成 Blender 腳本。深色工具介面，類似 camera matching / blockout 對位工具。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  安靜的工作檯：圖是主角，介面退後
+   IDEA   攝影棚的對位監看螢幕：兩個同尺寸畫框並排
+   PICTURE 概念圖 + 即時 3D 灰盒，佔滿第一屏
+   COLOUR 炭灰底、中性灰模、熔岩橘 #ff6a1a 只給互動與重點
+   TYPE   Noto Sans TC；數值用 JetBrains Mono
+   LAYOUT 左兩框（stage）右窄欄（panel）；窄螢幕上下堆疊 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eceae6,#141518);--card:light-dark(#fff,#1d1f23);--line:light-dark(#d6d3cd,#2e3137);
+ --ink:light-dark(#1b1c1f,#e7e5e1);--mute:light-dark(#6b6a66,#8f8d88);--acc:#ff6a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:16px max(2vw,14px) 10px}
+h1{font-size:22px;line-height:1.1;margin:0}
+header p{margin:0;color:var(--mute);font-size:13px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:0 max(2vw,14px) 18px;align-items:start}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;--ar:16 / 9}
+.frame{position:relative;margin:0;aspect-ratio:var(--ar);background:#000;border-radius:6px;overflow:hidden}
+.frame>img,.frame>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#refImg{object-fit:fill}
+#gl{touch-action:none;cursor:grab}
+#ovl{pointer-events:none;opacity:0;object-fit:fill}
+.thirds{position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(90deg,transparent calc(33.333% - .5px),#fff6 calc(33.333% - .5px) calc(33.333% + .5px),transparent 0,transparent calc(66.666% - .5px),#fff6 calc(66.666% - .5px) calc(66.666% + .5px),transparent 0),
+ linear-gradient(0deg,transparent calc(33.333% - .5px),#fff6 calc(33.333% - .5px) calc(33.333% + .5px),transparent 0,transparent calc(66.666% - .5px),#fff6 calc(66.666% - .5px) calc(66.666% + .5px),transparent 0)}
+body.nothirds .thirds{display:none}
+figcaption{position:absolute;left:8px;bottom:8px;background:#000a;color:#eee;font:12px/1.4 "JetBrains Mono",monospace;padding:3px 8px;border-radius:4px;pointer-events:none}
+#glMsg{position:absolute;inset:0;display:grid;place-items:center;color:#aaa;font-size:14px;pointer-events:none}
+.hud{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px}
+.hud dl{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:0;font:12.5px/1.5 "JetBrains Mono",monospace}
+.hud dt{color:var(--mute)}.hud dd{margin:0;white-space:nowrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 16px 14px}
+.panel section{border-bottom:1px solid var(--line);padding:12px 0}
+.panel section:last-child{border:0}
+h2{font-size:14px;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+h2 span{color:var(--mute);font:12px "JetBrains Mono",monospace;font-weight:400}
+.hint{color:var(--mute);font-size:13px;margin:6px 0 0}
+button,.btn{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;min-height:40px;padding:6px 12px;cursor:pointer}
+button:hover,.btn:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);border-color:var(--acc);color:#1b0d04}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.row button{flex:1 1 0;padding:4px 6px;font-size:13px;line-height:1.2}
+.row small{display:block;color:inherit;opacity:.7;font-size:11px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+.btn input{display:none}
+kbd{font:12px "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px;margin:0}
+details summary{cursor:pointer;font-weight:700;font-size:14px}
+details ol{padding-left:20px;margin:8px 0 0;font-size:13.5px}
+details li{margin-bottom:6px}
+code{font:12.5px "JetBrains Mono",monospace;background:light-dark(#f1efea,#26292e);padding:0 4px;border-radius:3px;overflow-wrap:anywhere}
+#status{min-height:20px;font-size:13px;color:var(--acc)}
+#bpy{width:100%;height:150px;margin-top:8px;font:12px/1.4 "JetBrains Mono",monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+body.drag .frame{outline:2px dashed var(--acc)}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.stage{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <h1>灰盒導演台 · M1 左右對照</h1>
+ <p>熔岩走廊練習題 · 3D 畫面：左鍵旋轉、右鍵平移、滾輪推拉</p>
+</header>
+<div class="wrap">
+ <main>
+  <div class="stage" id="stage">
+   <figure class="frame" id="refBox"><img id="refImg" alt="參考概念圖" src="__REF__"><div class="thirds"></div><figcaption>參考圖 · <span id="refName">B15 熔岩走廊</span> · <span id="refSize"></span></figcaption></figure>
+   <figure class="frame" id="glBox"><canvas id="gl"></canvas><img id="ovl" alt=""><div class="thirds"></div><div id="glMsg">3D 載入中…</div><figcaption>3D 灰盒 · <span id="glSize"></span></figcaption></figure>
+  </div>
+  <div class="hud">
+   <dl><dt>CAM loc</dt><dd id="hLoc">–</dd><dt>target</dt><dd id="hTgt">–</dd><dt>lens</dt><dd id="hLens">–</dd></dl>
+   <div class="row" style="flex:0 1 auto">
+    <button id="bRef" type="button">回到參考鏡頭 <kbd>1</kbd></button>
+    <button id="bBl" type="button">複製為 Blender 相機</button>
+   </div>
+   <div id="status" role="status"></div>
+  </div>
+  <textarea id="bpy" readonly hidden aria-label="Blender 相機腳本"></textarea>
+ </main>
+ <aside class="panel">
+  <section>
+   <h2>參考圖</h2>
+   <label class="btn">換一張圖…<input type="file" id="file" accept="image/*"></label>
+   <p class="hint">也可以把圖拖進頁面，或直接 Ctrl+V 貼上。右邊 3D 畫框會自動改成同比例。</p>
+  </section>
+  <section>
+   <h2>焦段 <span id="focalVal">–</span></h2>
+   <input type="range" id="focal" min="12" max="85" step="1" value="24" aria-label="焦段">
+   <div class="row" id="presets">
+    <button type="button" data-f="16">16mm<small>超廣角</small></button>
+    <button type="button" data-f="24">24mm<small>廣角</small></button>
+    <button type="button" data-f="35">35mm<small>標準廣</small></button>
+    <button type="button" data-f="50">50mm<small>標準</small></button>
+    <button type="button" data-f="85">85mm<small>長焦</small></button>
+   </div>
+   <p class="hint">片幅以 36mm 當<strong>垂直</strong>高度，跟你影片裡的工具一樣：24mm = 73.7°。</p>
+  </section>
+  <section>
+   <h2>疊圖比對 <span id="ovlVal">0%</span></h2>
+   <input type="range" id="ovlOp" min="0" max="100" value="0" aria-label="參考圖疊在 3D 上的不透明度">
+   <div class="row"><button type="button" id="bThirds" class="on">三分線 <kbd>G</kbd></button><button type="button" id="bOvl">疊圖 50% <kbd>V</kbd></button></div>
+  </section>
+  <section>
+   <h2>快捷鍵</h2>
+   <dl class="keys"><dt><kbd>1</kbd></dt><dd>回到參考鏡頭</dd><dt><kbd>V</kbd></dt><dd>疊圖開／關</dd><dt><kbd>G</kbd></dt><dd>三分線開／關</dd></dl>
+  </section>
+  <section>
+   <details open>
+    <summary>這一關的 4 個觀念</summary>
+    <ol>
+     <li><b>兩邊必須同比例。</b>比例不同，三分線和錨點座標就無法一對一比較。這頁用參考圖的寬高去設定 3D 畫框。</li>
+     <li><b>焦段 → 視角：</b><code>fov = 2·atan(18 / 焦段)</code>。18 是 36mm 片幅的一半。M3 反解相機時，算的就是這個數字。</li>
+     <li><b>座標系不同：</b>網頁 three.js 是 Y 朝上，Blender 是 Z 朝上，所以 <code>(x, y, z) → (x, −z, y)</code>。「複製為 Blender 相機」就是在做這個轉換。</li>
+     <li><b>疊圖是最快的檢查。</b>把參考圖半透明蓋在 3D 上，哪裡沒對齊一眼就看得出來。現在的走廊是隨手擺的，還對不上，這是 M2、M3 要解決的。</li>
+    </ol>
+   </details>
+  </section>
+ </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const REF = { pos: [0, 1.7, 2], tgt: [0, 2.4, -30], f: 24 };
+const fovOf = f => 2 * Math.atan(18 / f) * 180 / Math.PI;
+const n1 = v => v.toFixed(1);
+let focal = REF.f, ar = 16 / 9;
+
+function setStatus(t) { $('status').textContent = t; clearTimeout(setStatus.t); setStatus.t = setTimeout(() => $('status').textContent = '', 4000); }
+function setAspect(w, h) { ar = w / h; $('stage').style.setProperty('--ar', w + ' / ' + h); $('refSize').textContent = w + ' × ' + h; }
+
+const refImg = $('refImg');
+$('ovl').src = refImg.src;
+refImg.addEventListener('load', () => setAspect(refImg.naturalWidth, refImg.naturalHeight));
+if (refImg.complete && refImg.naturalWidth) setAspect(refImg.naturalWidth, refImg.naturalHeight);
+
+function loadRef(file) {
+  if (!file || !file.type.startsWith('image/')) { setStatus('這不是圖片檔'); return; }
+  const url = URL.createObjectURL(file);
+  refImg.src = url; $('ovl').src = url;
+  $('refName').textContent = file.name || '貼上的圖';
+  setStatus('已換上參考圖');
+}
+$('file').addEventListener('change', e => loadRef(e.target.files[0]));
+document.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drag'); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
+document.addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drag'); loadRef(e.dataTransfer.files[0]); });
+document.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])][0]; if (f) loadRef(f); });
+
+function setOvl(v) { $('ovlOp').value = v; $('ovl').style.opacity = v / 100; $('ovlVal').textContent = v + '%'; $('bOvl').classList.toggle('on', v > 0); }
+$('ovlOp').addEventListener('input', e => setOvl(+e.target.value));
+$('bOvl').addEventListener('click', () => setOvl(+$('ovlOp').value > 0 ? 0 : 50));
+function toggleThirds() { const off = document.body.classList.toggle('nothirds'); $('bThirds').classList.toggle('on', !off); }
+$('bThirds').addEventListener('click', toggleThirds);
+
+function main() {
+  const canvas = $('gl'), box = $('glBox');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x24262b);
+  scene.fog = new THREE.Fog(0x24262b, 25, 75);
+  const cam = new THREE.PerspectiveCamera(fovOf(focal), ar, 0.05, 300);
+  const ctl = new THREE.OrbitControls(cam, canvas);
+  ctl.enableDamping = true; ctl.dampingFactor = 0.12; ctl.screenSpacePanning = true;
+
+  scene.add(new THREE.HemisphereLight(0xdfe6ee, 0x3a332c, 0.7));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.8); sun.position.set(6, 14, 8); scene.add(sun);
+
+  // 中性灰 #767676（同 C1），火盆頂用熔岩橘自發光當提示
+  const grey = new THREE.MeshStandardMaterial({ color: 0x767676, roughness: 0.9 });
+  const ember = new THREE.MeshStandardMaterial({ color: 0x331a0d, emissive: 0xff6a1a, emissiveIntensity: 1.5 });
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); scene.add(m); return m; };
+  add(new THREE.BoxGeometry(10, 0.2, 60), grey, 0, -0.1, -28);
+  add(new THREE.BoxGeometry(10, 10, 0.5), grey, 0, 5, -58);
+  for (const s of [-1, 1]) {
+    add(new THREE.BoxGeometry(0.5, 10, 60), grey, s * 5.25, 5, -28);
+    for (let z = -3; z >= -53; z -= 5) {
+      add(new THREE.BoxGeometry(1, 8, 1), grey, s * 4.2, 4, z);
+      add(new THREE.BoxGeometry(1.4, 0.4, 1.4), grey, s * 4.2, 8.2, z);
+    }
+    for (let z = -6; z >= -46; z -= 10) {
+      add(new THREE.CylinderGeometry(0.35, 0.25, 1.1, 12), grey, s * 3.3, 0.55, z);
+      add(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 12), ember, s * 3.3, 1.16, z);
+    }
+  }
+  for (let z = -3; z >= -53; z -= 10) add(new THREE.BoxGeometry(9.4, 0.5, 0.8), grey, 0, 8.65, z);
+
+  function hud() {
+    const p = cam.position, t = ctl.target;
+    $('hLoc').textContent = `${n1(p.x)}, ${n1(p.y)}, ${n1(p.z)}`;
+    $('hTgt').textContent = `${n1(t.x)}, ${n1(t.y)}, ${n1(t.z)}`;
+    const lens = `${focal} mm · ${n1(cam.fov)}° V`;
+    $('hLens').textContent = lens; $('focalVal').textContent = lens;
+  }
+  function setFocal(f) {
+    focal = f; cam.fov = fovOf(f); cam.updateProjectionMatrix(); $('focal').value = f;
+    for (const b of $('presets').children) b.classList.toggle('on', +b.dataset.f === f);
+    hud();
+  }
+  function goRef() { cam.position.fromArray(REF.pos); ctl.target.fromArray(REF.tgt); ctl.update(); setFocal(REF.f); }
+  function resize() {
+    const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+    $('glSize').textContent = (w / h).toFixed(2) + ':1';
+  }
+  const ro = new ResizeObserver(resize); ro.observe(box);
+
+  $('focal').addEventListener('input', e => setFocal(+e.target.value));
+  $('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFocal(+b.dataset.f); });
+  $('bRef').addEventListener('click', goRef);
+  ctl.addEventListener('change', hud);
+
+  function blenderScript() {
+    const p = cam.position, t = ctl.target, b = v => `${v.x.toFixed(3)}, ${(-v.z).toFixed(3)}, ${v.y.toFixed(3)}`;
+    const rx = 1920, ry = Math.round(1920 / ar);
+    return [
+      'import bpy', 'from mathutils import Vector', 'sc = bpy.context.scene',
+      'cam = bpy.data.objects.get("GreyboxCam")', 'if cam is None:',
+      '    cam = bpy.data.objects.new("GreyboxCam", bpy.data.cameras.new("GreyboxCam"))',
+      '    sc.collection.objects.link(cam)',
+      `loc = Vector((${b(p)}))`, `tgt = Vector((${b(t)}))`,
+      'cam.location = loc', "cam.rotation_euler = (tgt - loc).to_track_quat('-Z', 'Y').to_euler()",
+      `cam.data.lens = ${focal}`, "cam.data.sensor_fit = 'VERTICAL'", 'cam.data.sensor_height = 36',
+      'sc.camera = cam', `sc.render.resolution_x = ${rx}`, `sc.render.resolution_y = ${ry}`
+    ].join('\n');
+  }
+  $('bBl').addEventListener('click', () => {
+    const txt = blenderScript(), ta = $('bpy');
+    ta.value = txt;
+    navigator.clipboard.writeText(txt).then(
+      () => { ta.hidden = true; setStatus('已複製，貼到 Blender 的 Scripting 視窗執行'); },
+      () => { ta.hidden = false; ta.select(); setStatus('無法自動複製，請從下方文字框手動複製'); });
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.target.matches('input,textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === '1') goRef();
+    else if (k === 'v') setOvl(+$('ovlOp').value > 0 ? 0 : 50);
+    else if (k === 'g') toggleThirds();
+  });
+
+  $('glMsg').remove();
+  goRef(); resize();
+  (function loop() { requestAnimationFrame(loop); ctl.update(); renderer.render(scene, cam); })();
+}
+
+if (window.THREE && THREE.OrbitControls) {
+  try { main(); } catch (err) { $('glMsg').textContent = '3D 無法啟動：' + err.message; }
+} else $('glMsg').textContent = 'three.js 沒有載入（需要連網）';
+}
+</script>
+</body>
+</html>
