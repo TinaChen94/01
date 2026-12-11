@@ -36,3 +36,5 @@
 | `nb3-gemini-split-4-brazier.webp` | 火盆層:含半透明光暈 |
 | `nb3-gemini-split-5-recomposite.webp` | 四層疊回:位置與原圖一致;唯一錯誤 = 窗前欄杆被彩窗蓋住 |
 | `nb3-flow-download-png-centered-misplaced.png` | 單層 Download PNG 後在 PS 疊合:每層被置中貼上 → 欄杆跑到中段、柱子上移;原因 = 下載是裁切圖、X/Y 未帶出 |
+| `nb3-flow-export-single-layer-fullcanvas.png` | ✅ 正解介面:只開欄杆層眼睛 → Export flattened PNG(1x / PNG),預覽 512×512 透明 |
+| `nb3-flow-export-single-layer-result.png` | ✅ 輸出:512×512 整張畫布透明 PNG,欄杆在原位(底部) |

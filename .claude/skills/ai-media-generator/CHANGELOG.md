@@ -2,6 +2,12 @@
 
 All notable changes to this skill are documented here.
 
+## [1.9.6] - 2026-12-11 — Flow 逐層匯出正解:只開一層 → Export flattened PNG
+
+- User found it: hide all other layers, Export → Export flattened PNG → full-canvas 512×512 transparent PNG with the object in place. Replaces the "Export pending" note and the Download PNG workaround; Download PNG now marked "don't use". Export scale dropdown (1x, maybe 2x/4x) pending. 2 screenshots.
+
+---
+
 ## [1.9.5] - 2026-12-11 — Flow 單層 Download PNG 會丟位置
 
 - Per-layer Download PNG gives the cropped layer only; X/Y is not carried, PS pastes centered → misplaced stack (verified by the centering math). Place by the panel X/Y or pad to full canvas; Export behaviour pending. Also: brazier layer gained a stand not in the original. asset-cutout checklist item 8. Screenshot added.

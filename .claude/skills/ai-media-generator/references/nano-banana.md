@@ -56,7 +56,7 @@
 | 層數 | 1 | 3 | 5~7(按深度) | 4(按物件) |
 | 解析度 | 跟原圖 | 高(~6 MB) | 512(= 原圖) | **2000×2000(約 4×)** |
 | 畫布 | — | 透明版看似整張 | 裁切 + X/Y | **整張畫布,直接疊** |
-| 對齊 | 偏移 | 透明版看似保留 | ✅ 畫布上對齊;⚠️ 單層下載會丟位置 | **✅ 疊回與原圖一致** |
+| 對齊 | 偏移 | 透明版看似保留 | ✅ 對齊(逐層用 Export flattened PNG;別用單層 Download) | **✅ 疊回與原圖一致** |
 | 並排柱子 | — | 合在一層 | ✂ 分不開 | **✅ 三根分開** |
 | 主要問題 | 不能拆層 | 白底預設、元素重複/遺失 | 512、分法每次不同 | 欄杆歸錯層、簷口重複 |
 
@@ -116,18 +116,21 @@ Flow 有**兩條拆層路線**,用途不同:
      → 選某一層 → 按 Layers 面板的 ✂(Split "…" into smaller layers)→ 原地拆成「<層名> · Front / · Back」(一次一層,可一路往下拆)
      → 並排、同深度的物件(如三根柱子)✂ 按深度切分不開 → Save to Flow Grid → 另開 Image Extract 再拆(已驗證可分開三根柱子)
      → 拆太碎 → Shift 選 2 層以上按 ⅄(Select 2 or more layers to merge)合併
-     → 需要的層 → Upscale layer → Download PNG / Export
+     → 需要的層 → Upscale layer → 逐層 Export flattened PNG(只開該層眼睛;整張畫布、位置正確)
 ```
 - 實測結果:5 層 → 遞迴後 **7 層**(火盆 / 柱子 / 欄杆 / 前牆拱框 / 後拱窗框 / 彩窗 / 後牆+紅窗),構成完整 2.5D 視差組。
 - 每層面板:Replace image、**逐層 prompt 編輯**、版本(v1…)、Position X/Y、Scale、Opacity、Feather、Upscale layer;畫布有 Depth 滑桿、Explode / 2D View。
 - 單層選單:**Save to Flow Grid**(存回 Flow 再加工)/ **Download PNG**。
 - 工具可 **Remix**:開「Tool 建構工具」(含程式碼分頁),可用文字要求改工具本身,例如:「Export 加選項:每層輸出成跟原畫布一樣大的透明 PNG(物件留在原位),打包 ZIP」(未實測)。
 - ⚠️ 位置是**相對父層**:另開 Remix 再拆時,原畫布座標 = 父層 X/Y + 子層 X/Y;同畫布 ✂ 拆不用自己算。
-- ⚠️ **Download PNG = 裁切後的小圖,X/Y 不會帶出來**(實測):下載的是每層的外框尺寸(如 512×88、477×418),
-  丟進 PS 會被**置中貼上** → 疊錯(欄杆跑到畫面中段、柱子上移約 24 px;數字與置中公式 (畫布−圖)/2 完全吻合)。
-  → 疊回時照 Flow 面板每層的 **Position X/Y** 擺(PS 變形參考點設左上、填 X/Y),或用腳本把每層補成整張畫布大小;
-  Export(非單層下載)是否輸出整張畫布待確認。
-  圖:`examples/images/nb3-flow-download-png-centered-misplaced.png`。
+- ✅ **逐層匯出正解(實測)**:**只開要的那一層的眼睛、其他層全關 → Export → Export flattened PNG → Download**
+  → 輸出**跟原畫布一樣大(512×512)的透明 PNG,物件在原位**,直接疊就對齊(欄杆在底部,位置正確)。
+  - 面板選項:縮放 **1x**(下拉可能有 2x/4x,待確認是否 AI 重畫)、格式 PNG、Save to Flow Grid / Download、預覽顯示尺寸。
+  - Canvas Color 方框不勾 = 透明底;勾了會鋪色(預設 #000000)。
+  - 每層重複一次:開一層 → Export → 下載 → 換下一層。
+  圖:`examples/images/nb3-flow-export-single-layer-fullcanvas.png`(介面)、`nb3-flow-export-single-layer-result.png`(輸出)。
+- ❌ 別用單層的 **Download PNG**:那是裁切後的小圖(如 512×88、477×418),**X/Y 不會帶出來**,丟進 PS 會被置中貼上 → 疊錯
+  (欄杆跑到中段、柱子上移;數字與置中公式 (畫布−圖)/2 吻合)。圖:`nb3-flow-download-png-centered-misplaced.png`。
 - 補畫加料實例:火盆層補出原圖沒有的細支架(火盆在柱子前,AI 補畫被擋部分時自加)。
 - ⚠️ **位置跑掉 → 先懷疑「手動拖過、被工具記住」**(實測更正):曾看到彩窗層超出地板線,
   原因是使用者在 2D View 不小心拖動過圖層,**工具會保存位置狀態**;按右上「重設工具並清除媒體」重跑後位置就正確。
@@ -140,7 +143,7 @@ Flow 有**兩條拆層路線**,用途不同:
   - 仍對不齊時:原圖當 50% 參考層逐層用 X/Y、Scale 對齊;或遮罩法(拆出層只當 alpha,去原圖切像素,未實測)。
   圖:`examples/images/nb3-flow-image-extract-position-drift.webp`(拖動後)、`nb3-flow-image-extract-after-reset-aligned.webp`(重設重跑後對齊)。
 - 按鈕對照(工具提示文字):**✂ = 拆層**、**⅄ = 合併**(需選 2 層以上)、+ = 新增層。
-- 待確認:Upscale 倍率與是否重畫細節、Export 格式(是否整張畫布大小)、並排物件能否在同畫布內分開(例如對該層下逐層 prompt)。
+- 待確認:Upscale layer 倍率與是否重畫細節、Export 的 2x/4x 是否重畫、並排物件能否在同畫布內分開(例如對該層下逐層 prompt)。
 
 圖:`examples/images/nb3-flow-*.png/webp`(說明見 `examples/images/README.md`)。
 
