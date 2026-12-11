@@ -23,3 +23,14 @@
 | `nb3-flow-image-extract-remix-pillars.png` | 遞迴拆法 A:柱子+欄杆層 Save to Flow Grid → 再跑 Image Extract → 三根柱子 + 欄杆分開(但另開 Remix 專案) |
 | `nb3-flow-image-extract-inplace-split-7layers.png` | 遞迴拆法 B(推薦):同一畫布選層按 ✂(拆層)→ 拆成「· Front / · Back」,一路拆到 7 層;並排同深度的三根柱子分不開。(⅄ 是合併) |
 | `nb3-flow-image-extract-position-drift.webp` | Image Extract 位置跑掉實例(2D View):彩窗層(190×447)下緣超出地板線、窗型變窄;左上多出原圖沒有的羊頭骨;與前一輪各層尺寸不同(不可重現) |
+
+### NB3 — Gemini app 拆層(2026-12-11,使用者;指令「幫我拆層 1.牆壁 2.窗戶 3.柱子 4.火盆」)
+
+| 檔名 | 內容 |
+|---|---|
+| `nb3-gemini-split-0-original-512.jpg` | 原圖 512×512 |
+| `nb3-gemini-split-1-wall.jpg` | 牆壁層 2000×2000:柱子/火盆/彩窗拿掉補磚,**欄杆留在此層**(→ 疊合時被彩窗蓋住) |
+| `nb3-gemini-split-2-window.webp` | 窗戶層:彩窗 + 頂部紅窗,石框留在牆壁層(無重複) |
+| `nb3-gemini-split-3-pillars.webp` | 柱子層:三根柱子分開、火盆處補畫;**頂部簷口橫條與牆壁層重複** |
+| `nb3-gemini-split-4-brazier.webp` | 火盆層:含半透明光暈 |
+| `nb3-gemini-split-5-recomposite.webp` | 四層疊回:位置與原圖一致;唯一錯誤 = 窗前欄杆被彩窗蓋住 |
