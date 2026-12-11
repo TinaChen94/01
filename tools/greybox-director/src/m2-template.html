@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灰盒導演台 M2</title>
+<meta name="claude:search" content="灰盒導演台第二關：左邊放概念圖、右邊是用一份 JSON 場景清單搭出的 3D 灰盒走廊（地板、柱列、矮牆、迴廊、斷拱、火盆、鐵鍊、碎石、遠景）。可分集合開關、集合分色、點選物件查它來自哪條規則、直接改清單重建，並保留疊圖與焦段比對。深色工具介面，類似 camera matching / blockout 對位工具。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  安靜的工作檯：圖是主角，介面退後
+   IDEA   攝影棚的對位監看螢幕：兩個同尺寸畫框並排
+   PICTURE 概念圖 + 即時 3D 灰盒，佔滿第一屏
+   COLOUR 炭灰底、中性灰模、熔岩橘 #ff6a1a 只給互動與重點
+   TYPE   Noto Sans TC；數值用 JetBrains Mono
+   LAYOUT 左兩框（stage）右窄欄（panel）；窄螢幕上下堆疊 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eceae6,#141518);--card:light-dark(#fff,#1d1f23);--line:light-dark(#d6d3cd,#2e3137);
+ --ink:light-dark(#1b1c1f,#e7e5e1);--mute:light-dark(#6b6a66,#8f8d88);--acc:#ff6a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:16px max(2vw,14px) 10px}
+h1{font-size:22px;line-height:1.1;margin:0}
+header p{margin:0;color:var(--mute);font-size:13px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:0 max(2vw,14px) 18px;align-items:start}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;--ar:16 / 9}
+.frame{position:relative;margin:0;aspect-ratio:var(--ar);background:#000;border-radius:6px;overflow:hidden}
+.frame>img,.frame>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#refImg{object-fit:fill}
+#gl{touch-action:none;cursor:grab}
+#ovl{pointer-events:none;opacity:0;object-fit:fill}
+.thirds{position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(90deg,transparent calc(33.333% - .5px),#fff6 calc(33.333% - .5px) calc(33.333% + .5px),transparent 0,transparent calc(66.666% - .5px),#fff6 calc(66.666% - .5px) calc(66.666% + .5px),transparent 0),
+ linear-gradient(0deg,transparent calc(33.333% - .5px),#fff6 calc(33.333% - .5px) calc(33.333% + .5px),transparent 0,transparent calc(66.666% - .5px),#fff6 calc(66.666% - .5px) calc(66.666% + .5px),transparent 0)}
+body.nothirds .thirds{display:none}
+figcaption{position:absolute;left:8px;bottom:8px;background:#000a;color:#eee;font:12px/1.4 "JetBrains Mono",monospace;padding:3px 8px;border-radius:4px;pointer-events:none}
+#glMsg{position:absolute;inset:0;display:grid;place-items:center;color:#aaa;font-size:14px;pointer-events:none}
+.hud{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px}
+.hud dl{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:0;font:12.5px/1.5 "JetBrains Mono",monospace}
+.hud dt{color:var(--mute)}.hud dd{margin:0;white-space:nowrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 16px 14px}
+.panel section{border-bottom:1px solid var(--line);padding:12px 0}
+.panel section:last-child{border:0}
+h2{font-size:14px;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+h2 span{color:var(--mute);font:12px "JetBrains Mono",monospace;font-weight:400}
+.hint{color:var(--mute);font-size:13px;margin:6px 0 0}
+button,.btn{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;min-height:40px;padding:6px 12px;cursor:pointer}
+button:hover,.btn:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);border-color:var(--acc);color:#1b0d04}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.row button{flex:1 1 0;padding:4px 6px;font-size:13px;line-height:1.2}
+.row small{display:block;color:inherit;opacity:.7;font-size:11px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+.btn input{display:none}
+kbd{font:12px "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px;margin:0}
+details summary{cursor:pointer;font-weight:700;font-size:14px}
+details ol{padding-left:20px;margin:8px 0 0;font-size:13.5px}
+details li{margin-bottom:6px}
+code{font:12.5px "JetBrains Mono",monospace;background:light-dark(#f1efea,#26292e);padding:0 4px;border-radius:3px;overflow-wrap:anywhere}
+#status{min-height:20px;font-size:13px;color:var(--acc)}
+#bpy{width:100%;height:150px;margin-top:8px;font:12px/1.4 "JetBrains Mono",monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+body.drag .frame{outline:2px dashed var(--acc)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cols button{display:flex;align-items:center;gap:7px;text-align:left;font-size:13px;min-height:36px;padding:4px 8px}
+.cols button i{flex:none;width:10px;height:10px;border-radius:2px}
+.cols button b{margin-left:auto;font:12px "JetBrains Mono",monospace;font-weight:400;opacity:.75}
+.cols button.off{opacity:.4;text-decoration:line-through}
+#pick{font-size:13px;margin:8px 0 0;min-height:20px}
+#json{width:100%;height:280px;margin-top:8px;font:11.5px/1.45 "JetBrains Mono",monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;white-space:pre;overflow:auto}
+#jsonErr{color:#e5484d;font-size:13px;min-height:18px;margin:4px 0}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.stage{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <h1>灰盒導演台 · M2 場景清單</h1>
+ <p>熔岩走廊練習題 · 3D 畫面：左鍵旋轉、右鍵平移、滾輪推拉</p>
+</header>
+<div class="wrap">
+ <main>
+  <div class="stage" id="stage">
+   <figure class="frame" id="refBox"><img id="refImg" alt="參考概念圖" src="__REF__"><div class="thirds"></div><figcaption>參考圖 · <span id="refName">B15 熔岩走廊</span> · <span id="refSize"></span></figcaption></figure>
+   <figure class="frame" id="glBox"><canvas id="gl"></canvas><img id="ovl" alt=""><div class="thirds"></div><div id="glMsg">3D 載入中…</div><figcaption>3D 灰盒 · <span id="glSize"></span></figcaption></figure>
+  </div>
+  <div class="hud">
+   <dl><dt>CAM loc</dt><dd id="hLoc">–</dd><dt>target</dt><dd id="hTgt">–</dd><dt>lens</dt><dd id="hLens">–</dd></dl>
+   <div class="row" style="flex:0 1 auto">
+    <button id="bRef" type="button">回到參考鏡頭 <kbd>1</kbd></button>
+    <button id="bBl" type="button">複製為 Blender 相機</button>
+   </div>
+   <div id="status" role="status"></div>
+  </div>
+  <textarea id="bpy" readonly hidden aria-label="Blender 相機腳本"></textarea>
+ </main>
+ <aside class="panel">
+  <section>
+   <h2>場景集合 <span id="colSum">–</span></h2>
+   <div class="cols" id="cols"></div>
+   <div class="row" style="margin-top:8px"><button type="button" id="bAll">全部顯示</button><button type="button" id="bTint">集合分色 <kbd>C</kbd></button></div>
+   <p id="pick" class="hint">點 3D 裡的物件，看它來自清單的哪一條規則。</p>
+  </section>
+  <section>
+   <h2>參考圖</h2>
+   <label class="btn">換一張圖…<input type="file" id="file" accept="image/*"></label>
+   <p class="hint">也可以把圖拖進頁面，或直接 Ctrl+V 貼上。右邊 3D 畫框會自動改成同比例。</p>
+  </section>
+  <section>
+   <h2>焦段 <span id="focalVal">–</span></h2>
+   <input type="range" id="focal" min="12" max="85" step="1" value="24" aria-label="焦段">
+   <div class="row" id="presets">
+    <button type="button" data-f="16">16mm<small>超廣角</small></button>
+    <button type="button" data-f="24">24mm<small>廣角</small></button>
+    <button type="button" data-f="35">35mm<small>標準廣</small></button>
+    <button type="button" data-f="50">50mm<small>標準</small></button>
+    <button type="button" data-f="85">85mm<small>長焦</small></button>
+   </div>
+   <p class="hint">片幅以 36mm 當<strong>垂直</strong>高度，跟你影片裡的工具一樣：24mm = 73.7°。</p>
+  </section>
+  <section>
+   <h2>疊圖比對 <span id="ovlVal">0%</span></h2>
+   <input type="range" id="ovlOp" min="0" max="100" value="0" aria-label="參考圖疊在 3D 上的不透明度">
+   <div class="row"><button type="button" id="bThirds" class="on">三分線 <kbd>G</kbd></button><button type="button" id="bOvl">疊圖 50% <kbd>V</kbd></button></div>
+  </section>
+  <section>
+   <details>
+    <summary>場景清單（JSON）— 可以直接改</summary>
+    <textarea id="json" spellcheck="false" aria-label="場景清單 JSON"></textarea>
+    <div id="jsonErr" role="alert"></div>
+    <div class="row"><button type="button" id="bApply">套用重建</button><button type="button" id="bCopyJ">複製</button><button type="button" id="bReset">還原預設</button></div>
+    <p class="hint">改數字後按「套用重建」。改過的清單會記在這台瀏覽器，按「還原預設」回到原版。</p>
+   </details>
+  </section>
+  <section>
+   <h2>快捷鍵</h2>
+   <dl class="keys"><dt><kbd>1</kbd></dt><dd>回到參考鏡頭</dd><dt><kbd>V</kbd></dt><dd>疊圖開／關</dd><dt><kbd>G</kbd></dt><dd>三分線開／關</dd><dt><kbd>C</kbd></dt><dd>集合分色開／關</dd></dl>
+  </section>
+  <section>
+   <details open>
+    <summary>這一關的 4 個觀念</summary>
+    <ol>
+     <li><b>場景就是一份資料。</b>3D 畫面完全由右邊那份 JSON 清單產生。改清單、按重建就是新場景；存檔、交給別人、交給 AI 改，都只是在傳這份文字。</li>
+     <li><b>寫規則，不要逐件擺。</b><code>repeat</code> 沿一個方向複製 N 份，<code>mirrorX</code> 左右鏡射，<code>scatter</code> 用固定種子隨機撒點。柱列 3 條規則就產生 48 件，碎石 1 條規則產生 60 件，你影片裡「碎石堆 120」就是這樣來的。</li>
+     <li><b>集合 = 可以整組開關的分類。</b>想只看大形就關掉鐵鍊、碎石、火盆，這就是「精度第 1 階：剪影」。集合分色則讓你一眼看出每件屬於哪一組，M5 輸出 seg 遮罩也是用這個。</li>
+     <li><b>先對大形，細節最後。</b>這版是我看概念圖估的尺寸（走廊寬 12m、柱距 7m）。打開疊圖會發現還有偏差，那是相機還沒對準，下一關 M3 才處理。現在先別為了對齊去改模型。</li>
+    </ol>
+   </details>
+  </section>
+ </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+// ── 預設場景清單：整個 3D 畫面都由這份資料產生 ──
+// shape: box(size) / cyl(r, r2, h) / cone(r, h) / arc(r, tube, arc 角度) / seg(from → to, r)
+// repeat: {n, step} 沿 step 複製 n 份；mirrorX: 左右鏡射；scatter: 固定種子隨機撒點
+// mat: glow（火焰、熔岩瀑布）/ lava（熔岩地，暗一點）；不寫 = 中性灰
+const R7 = { n: 8, step: [0, 0, -7] };
+const DEFAULT_SCENE = {
+  camera: { pos: [0, 1.6, 6], tgt: [0, 4.5, -40], f: 24 },
+  collections: [
+    { id: 'floor', name: '地板', color: '#8a8f99', items: [
+      { shape: 'box', size: [16, 0.3, 72], pos: [0, -0.15, -30] } ] },
+    { id: 'pillar', name: '柱列', color: '#e0b04a', items: [
+      { shape: 'box', size: [1.8, 11, 1.8], pos: [6, 5.5, -2], mirrorX: true, repeat: R7 },
+      { shape: 'box', size: [2.6, 0.8, 2.6], pos: [6, 0.4, -2], mirrorX: true, repeat: R7 },
+      { shape: 'box', size: [2.6, 0.8, 2.6], pos: [6, 11.2, -2], mirrorX: true, repeat: R7 } ] },
+    { id: 'parapet', name: '矮牆', color: '#6fb3d9', items: [
+      { shape: 'box', size: [0.7, 1.4, 5.2], pos: [6.4, 0.7, -5.5], mirrorX: true, repeat: { n: 7, step: [0, 0, -7] } } ] },
+    { id: 'gallery', name: '二樓迴廊', color: '#9b7fd1', items: [
+      { shape: 'box', size: [4.5, 0.5, 54], pos: [8.2, 7.2, -25], mirrorX: true },
+      { shape: 'box', size: [0.25, 1.1, 54], pos: [6.1, 8, -25], mirrorX: true },
+      { shape: 'box', size: [0.8, 18, 54], pos: [10.8, 9, -25], mirrorX: true } ] },
+    { id: 'arch', name: '斷拱', color: '#e0675a', items: [
+      { shape: 'arc', r: 6, tube: 0.5, arc: 55, pos: [0, 11.6, -2], mirrorX: true },
+      { shape: 'arc', r: 6, tube: 0.5, arc: 35, pos: [0, 11.6, -9], mirrorX: true },
+      { shape: 'arc', r: 6, tube: 0.5, arc: 75, pos: [0, 11.6, -16], mirrorX: true },
+      { shape: 'arc', r: 6, tube: 0.5, arc: 25, pos: [0, 11.6, -23], mirrorX: true },
+      { shape: 'arc', r: 6, tube: 0.5, arc: 50, pos: [0, 11.6, -30], mirrorX: true },
+      { shape: 'arc', r: 6, tube: 0.5, arc: 80, pos: [0, 11.6, -37], mirrorX: true },
+      { shape: 'arc', r: 6, tube: 0.5, arc: 40, pos: [0, 11.6, -44], mirrorX: true } ] },
+    { id: 'torch', name: '火盆', color: '#ff8a1a', items: [
+      { shape: 'box', size: [1.3, 0.25, 0.25], pos: [4.6, 4.4, -2], mirrorX: true, repeat: R7 },
+      { shape: 'cyl', r: 0.65, r2: 0.25, h: 0.7, pos: [4, 4.9, -2], mirrorX: true, repeat: R7 },
+      { shape: 'cone', r: 0.45, h: 1.1, pos: [4, 5.8, -2], mat: 'glow', mirrorX: true, repeat: R7 } ] },
+    { id: 'chain', name: '鐵鍊', color: '#5ec28f', items: [
+      { shape: 'seg', from: [5.1, 8, -2], to: [5.4, 2.8, -5.5], r: 0.09, mirrorX: true, repeat: { n: 4, step: [0, 0, -14] } },
+      { shape: 'seg', from: [5.4, 2.8, -5.5], to: [5.1, 8, -9], r: 0.09, mirrorX: true, repeat: { n: 4, step: [0, 0, -14] } } ] },
+    { id: 'rubble', name: '碎石', color: '#c9c3b6', items: [
+      { shape: 'box', size: [0.7, 0.5, 0.6], scatter: { n: 60, x: [-7, 7], z: [2, -52], seed: 7, jitter: 0.7 } } ] },
+    { id: 'far', name: '遠景', color: '#b08a6a', items: [
+      { shape: 'box', size: [140, 0.2, 110], pos: [0, -0.35, -125], mat: 'lava' },
+      { shape: 'cone', r: 22, h: 20, pos: [-10, 10, -170] },
+      { shape: 'box', size: [40, 30, 8], pos: [38, 15, -120], mirrorX: true },
+      { shape: 'box', size: [24, 30, 6], pos: [12, 15, -144] },
+      { shape: 'box', size: [5, 26, 1], pos: [10, 13, -140], mat: 'glow' } ] }
+  ]
+};
+const STORE = 'gbd-m2-scene';
+let SCENE = DEFAULT_SCENE;
+try { const s = localStorage.getItem(STORE); if (s) SCENE = JSON.parse(s); } catch (e) { SCENE = DEFAULT_SCENE; }
+// 清單排版：每條規則一行，方便閱讀和修改
+function fmt(d) {
+  const cols = d.collections.map(c => `  { "id": ${JSON.stringify(c.id)}, "name": ${JSON.stringify(c.name)}, "color": ${JSON.stringify(c.color)}, "items": [\n` +
+    c.items.map(i => '    ' + JSON.stringify(i)).join(',\n') + '\n  ] }').join(',\n');
+  return `{\n "camera": ${JSON.stringify(d.camera)},\n "collections": [\n${cols}\n ]\n}`;
+}
+const fovOf = f => 2 * Math.atan(18 / f) * 180 / Math.PI;
+const n1 = v => v.toFixed(1);
+let focal = 24, ar = 16 / 9;
+
+function setStatus(t) { $('status').textContent = t; clearTimeout(setStatus.t); setStatus.t = setTimeout(() => $('status').textContent = '', 4000); }
+function setAspect(w, h) { ar = w / h; $('stage').style.setProperty('--ar', w + ' / ' + h); $('refSize').textContent = w + ' × ' + h; }
+
+const refImg = $('refImg');
+$('ovl').src = refImg.src;
+refImg.addEventListener('load', () => setAspect(refImg.naturalWidth, refImg.naturalHeight));
+if (refImg.complete && refImg.naturalWidth) setAspect(refImg.naturalWidth, refImg.naturalHeight);
+
+function loadRef(file) {
+  if (!file || !file.type.startsWith('image/')) { setStatus('這不是圖片檔'); return; }
+  const url = URL.createObjectURL(file);
+  refImg.src = url; $('ovl').src = url;
+  $('refName').textContent = file.name || '貼上的圖';
+  setStatus('已換上參考圖');
+}
+$('file').addEventListener('change', e => loadRef(e.target.files[0]));
+document.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drag'); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
+document.addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drag'); loadRef(e.dataTransfer.files[0]); });
+document.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])][0]; if (f) loadRef(f); });
+
+function setOvl(v) { $('ovlOp').value = v; $('ovl').style.opacity = v / 100; $('ovlVal').textContent = v + '%'; $('bOvl').classList.toggle('on', v > 0); }
+$('ovlOp').addEventListener('input', e => setOvl(+e.target.value));
+$('bOvl').addEventListener('click', () => setOvl(+$('ovlOp').value > 0 ? 0 : 50));
+function toggleThirds() { const off = document.body.classList.toggle('nothirds'); $('bThirds').classList.toggle('on', !off); }
+$('bThirds').addEventListener('click', toggleThirds);
+
+function main() {
+  const canvas = $('gl'), box = $('glBox');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x24262b);
+  scene.fog = new THREE.Fog(0x24262b, 60, 260);
+  const cam = new THREE.PerspectiveCamera(fovOf(focal), ar, 0.05, 600);
+  const ctl = new THREE.OrbitControls(cam, canvas);
+  ctl.enableDamping = true; ctl.dampingFactor = 0.12; ctl.screenSpacePanning = true;
+
+  scene.add(new THREE.HemisphereLight(0xdfe6ee, 0x3a332c, 0.7));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.8); sun.position.set(6, 14, 8); scene.add(sun);
+
+  // 中性灰 #767676（同 C1）；glow / lava 用熔岩橘自發光
+  const MATS = {
+    grey: new THREE.MeshStandardMaterial({ color: 0x767676, roughness: 0.9 }),
+    glow: new THREE.MeshStandardMaterial({ color: 0x331a0d, emissive: 0xff6a1a, emissiveIntensity: 1.5 }),
+    lava: new THREE.MeshStandardMaterial({ color: 0x2a1a12, emissive: 0xc4400f, emissiveIntensity: 0.6, roughness: 1 })
+  };
+  const root = new THREE.Group(); scene.add(root);
+  const hidden = new Set(); let tint = false, picked = null;
+  const sel = new THREE.BoxHelper(undefined, 0xff6a1a); sel.visible = false; scene.add(sel);
+  const D2R = Math.PI / 180, V = a => new THREE.Vector3(...a);
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+  function geoOf(it) {
+    switch (it.shape) {
+      case 'box': return new THREE.BoxGeometry(...it.size);
+      case 'cyl': return new THREE.CylinderGeometry(it.r, it.r2 ?? it.r, it.h, 20);
+      case 'cone': return new THREE.ConeGeometry(it.r, it.h, 24);
+      case 'arc': return new THREE.TorusGeometry(it.r, it.tube, 8, 40, it.arc * D2R);
+      case 'seg': return new THREE.CylinderGeometry(it.r, it.r, V(it.to).distanceTo(V(it.from)), 8);
+      default: throw new Error('不認得的形狀：' + it.shape);
+    }
+  }
+  // 一條規則 → 多個擺放位置（repeat × mirrorX，或 scatter）
+  function placements(it) {
+    const out = [];
+    if (it.scatter) {
+      const s = it.scatter, r = rng(s.seed || 1);
+      for (let i = 0; i < s.n; i++) {
+        const k = 1 - (s.jitter || 0) * r();
+        out.push({ off: [s.x[0] + (s.x[1] - s.x[0]) * r(), (it.size ? it.size[1] : 1) * k / 2, s.z[0] + (s.z[1] - s.z[0]) * r()], k, ry: r() * 360, abs: true });
+      }
+      return out;
+    }
+    const n = it.repeat?.n || 1, st = it.repeat?.step || [0, 0, 0];
+    for (let i = 0; i < n; i++) for (const m of it.mirrorX ? [false, true] : [false]) out.push({ off: [st[0] * i, st[1] * i, st[2] * i], m });
+    return out;
+  }
+  function build(data) {
+    if (!data || !Array.isArray(data.collections)) throw new Error('缺少 collections 陣列');
+    const next = new THREE.Group(), counts = [];
+    data.collections.forEach(col => {
+      const g = new THREE.Group(); g.name = col.id; g.userData.col = col; let c = 0;
+      col.items.forEach((it, ri) => {
+        const geo = geoOf(it);
+        placements(it).forEach(p => {
+          const mesh = new THREE.Mesh(geo, MATS[it.mat] || MATS.grey);
+          mesh.userData = { col, rule: ri + 1, idx: ++c, base: mesh.material };
+          if (it.shape === 'seg') {
+            const a = V(it.from), b = V(it.to);
+            mesh.position.copy(a.clone().add(b).multiplyScalar(0.5));
+            mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.sub(a).normalize());
+          } else if (p.abs) {
+            mesh.position.fromArray(p.off); mesh.scale.setScalar(p.k); mesh.rotation.y = p.ry * D2R;
+          } else {
+            mesh.position.fromArray(it.pos || [0, 0, 0]);
+            if (it.rot) mesh.rotation.set(it.rot[0] * D2R, it.rot[1] * D2R, it.rot[2] * D2R);
+          }
+          if (!p.abs) mesh.position.add(V(p.off));
+          if (p.m) mesh.applyMatrix4(new THREE.Matrix4().makeScale(-1, 1, 1));
+          g.add(mesh);
+        });
+      });
+      counts.push([col, c]); next.add(g);
+    });
+    root.traverse(o => o.geometry && o.geometry.dispose());
+    root.clear(); root.add(...next.children);
+    SCENE = data; picked = null; sel.visible = false; $('pick').textContent = '點 3D 裡的物件，看它來自清單的哪一條規則。';
+    renderCols(counts); applyVis(); applyTint();
+  }
+  function renderCols(counts) {
+    $('cols').innerHTML = '';
+    for (const [col, c] of counts) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.id = col.id;
+      const i = document.createElement('i'); i.style.background = col.color;
+      const s = document.createElement('span'); s.textContent = col.name;
+      const n = document.createElement('b'); n.textContent = c;
+      b.append(i, s, n); $('cols').append(b);
+    }
+    const total = counts.reduce((a, x) => a + x[1], 0);
+    $('colSum').textContent = `${counts.length} 組 · ${total} 件`;
+  }
+  function applyVis() {
+    for (const g of root.children) g.visible = !hidden.has(g.name);
+    for (const b of $('cols').children) b.classList.toggle('off', hidden.has(b.dataset.id));
+    if (picked && !picked.parent.visible) { picked = null; sel.visible = false; }
+  }
+  const tintMats = {};
+  function applyTint() {
+    root.traverse(o => { if (!o.isMesh) return; const c = o.userData.col.color;
+      o.material = tint ? (tintMats[c] ||= new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 })) : o.userData.base; });
+    $('bTint').classList.toggle('on', tint);
+  }
+  $('cols').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    const id = b.dataset.id; hidden.has(id) ? hidden.delete(id) : hidden.add(id); applyVis(); });
+  $('bAll').addEventListener('click', () => { hidden.clear(); applyVis(); });
+  const toggleTint = () => { tint = !tint; applyTint(); };
+  $('bTint').addEventListener('click', toggleTint);
+
+  // 點選：沒拖曳才算點擊
+  const ray = new THREE.Raycaster(); let down = null;
+  canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  canvas.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 || e.button !== 0) return;
+    const r = canvas.getBoundingClientRect();
+    ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, cam);
+    const hit = ray.intersectObjects(root.children.filter(g => g.visible), true)[0];
+    picked = hit ? hit.object : null; sel.visible = !!picked;
+    if (!picked) { $('pick').textContent = '沒點到物件。'; return; }
+    sel.setFromObject(picked);
+    const u = picked.userData, p = picked.position;
+    $('pick').textContent = `${u.col.name} · 第 ${u.rule} 條規則 · 第 ${u.idx} 件 · 位置 ${n1(p.x)}, ${n1(p.y)}, ${n1(p.z)}`;
+  });
+
+  // JSON 編輯
+  function apply(text, save) {
+    try { const d = JSON.parse(text); build(d); $('jsonErr').textContent = '';
+      if (save) { try { localStorage.setItem(STORE, text); } catch (e) {} setStatus('已依清單重建場景'); }
+      return true;
+    } catch (err) { $('jsonErr').textContent = '清單有錯，沒有重建：' + err.message; return false; }
+  }
+  $('json').value = fmt(SCENE);
+  $('bApply').addEventListener('click', () => apply($('json').value, true));
+  $('bReset').addEventListener('click', () => { try { localStorage.removeItem(STORE); } catch (e) {}
+    $('json').value = fmt(DEFAULT_SCENE); apply($('json').value, false); goRef(); setStatus('已還原預設清單'); });
+  $('bCopyJ').addEventListener('click', () => navigator.clipboard.writeText($('json').value).then(
+    () => setStatus('已複製清單'), () => { $('json').select(); setStatus('請手動複製（已全選）'); }));
+  if (!apply($('json').value, false)) { SCENE = DEFAULT_SCENE; $('json').value = fmt(SCENE); apply($('json').value, false); }
+
+  function hud() {
+    const p = cam.position, t = ctl.target;
+    $('hLoc').textContent = `${n1(p.x)}, ${n1(p.y)}, ${n1(p.z)}`;
+    $('hTgt').textContent = `${n1(t.x)}, ${n1(t.y)}, ${n1(t.z)}`;
+    const lens = `${focal} mm · ${n1(cam.fov)}° V`;
+    $('hLens').textContent = lens; $('focalVal').textContent = lens;
+  }
+  function setFocal(f) {
+    focal = f; cam.fov = fovOf(f); cam.updateProjectionMatrix(); $('focal').value = f;
+    for (const b of $('presets').children) b.classList.toggle('on', +b.dataset.f === f);
+    hud();
+  }
+  function goRef() { const c = SCENE.camera || DEFAULT_SCENE.camera; cam.position.fromArray(c.pos); ctl.target.fromArray(c.tgt); ctl.update(); setFocal(c.f); }
+  function resize() {
+    const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+    $('glSize').textContent = (w / h).toFixed(2) + ':1';
+  }
+  const ro = new ResizeObserver(resize); ro.observe(box);
+
+  $('focal').addEventListener('input', e => setFocal(+e.target.value));
+  $('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFocal(+b.dataset.f); });
+  $('bRef').addEventListener('click', goRef);
+  ctl.addEventListener('change', () => { hud(); if (picked) sel.setFromObject(picked); });
+
+  function blenderScript() {
+    const p = cam.position, t = ctl.target, b = v => `${v.x.toFixed(3)}, ${(-v.z).toFixed(3)}, ${v.y.toFixed(3)}`;
+    const rx = 1920, ry = Math.round(1920 / ar);
+    return [
+      'import bpy', 'from mathutils import Vector', 'sc = bpy.context.scene',
+      'cam = bpy.data.objects.get("GreyboxCam")', 'if cam is None:',
+      '    cam = bpy.data.objects.new("GreyboxCam", bpy.data.cameras.new("GreyboxCam"))',
+      '    sc.collection.objects.link(cam)',
+      `loc = Vector((${b(p)}))`, `tgt = Vector((${b(t)}))`,
+      'cam.location = loc', "cam.rotation_euler = (tgt - loc).to_track_quat('-Z', 'Y').to_euler()",
+      `cam.data.lens = ${focal}`, "cam.data.sensor_fit = 'VERTICAL'", 'cam.data.sensor_height = 36',
+      'sc.camera = cam', `sc.render.resolution_x = ${rx}`, `sc.render.resolution_y = ${ry}`
+    ].join('\n');
+  }
+  $('bBl').addEventListener('click', () => {
+    const txt = blenderScript(), ta = $('bpy');
+    ta.value = txt;
+    navigator.clipboard.writeText(txt).then(
+      () => { ta.hidden = true; setStatus('已複製，貼到 Blender 的 Scripting 視窗執行'); },
+      () => { ta.hidden = false; ta.select(); setStatus('無法自動複製，請從下方文字框手動複製'); });
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.target.matches('input,textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === '1') goRef();
+    else if (k === 'v') setOvl(+$('ovlOp').value > 0 ? 0 : 50);
+    else if (k === 'g') toggleThirds();
+    else if (k === 'c') toggleTint();
+  });
+
+  $('glMsg').remove();
+  goRef(); resize();
+  (function loop() { requestAnimationFrame(loop); ctl.update(); renderer.render(scene, cam); })();
+}
+
+if (window.THREE && THREE.OrbitControls) {
+  try { main(); } catch (err) { $('glMsg').textContent = '3D 無法啟動：' + err.message; }
+} else $('glMsg').textContent = 'three.js 沒有載入（需要連網）';
+}
+</script>
+</body>
+</html>
