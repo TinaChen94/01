@@ -1,12 +1,12 @@
-# LAVA貼圖改色_v4(02_recolor_rename_textures.py)— 熔岩要塞打光預演:貼圖「改色 + 改名」+ 一鍵切換原圖/熔岩色
+# LAVA貼圖改色_v5(02_recolor_rename_textures.py)— 熔岩要塞打光預演:貼圖「改色 + 改名」+ 一鍵切換原圖/熔岩色(多資料夾)
 #
 # 做什麼:
-#   1) 讀 SRC_DIR 裡挑好的 Base_color / Emissive 貼圖
+#   1) 讀 SRC_DIRS(可多個資料夾)裡挑好的 Base_color / Emissive 貼圖
 #   2) 換成目標色票(保留原圖明暗紋理,整張平均色對齊目標 HEX)
 #   3) 另存到 OUT_DIR,檔名加 SUFFIX(例:M_WALL_Base_color_LAVA.png)— 原圖完全不動
 #   4) MODE="RELINK" 時,把目前 .blend 裡用到這些圖的圖片節點改指向新檔
 #
-# 用法:Blender → Scripting → 貼上 → 確認 SRC_DIR → 改 MODE → Alt+P
+# 用法:Blender → Scripting → 貼上 → 確認 SRC_DIRS → 改 MODE → Alt+P
 #   建議順序:EXPORT(先看輸出的圖)→ 滿意 → 另存 .blend 副本 → RELINK → Rendered 看
 #   不用另外裝 Python:用 Blender 內建的 numpy 和圖片讀寫。
 #   ⚠️ 不要跟 01_tint_basecolor.py 同時開(會換兩次色);用了 01 就先跑它的 REMOVE。
@@ -24,7 +24,11 @@ import numpy as np
 
 MODE = "TOGGLE"
 
-SRC_DIR = r"D:\00_DHF_STAR\03_\textures"
+# 原圖所在資料夾(依序找;同名檔以前面的為準)
+SRC_DIRS = [
+    r"D:\00_DHF_STAR\03_\textures",
+    r"D:\00_DHF_STAR\03_\castal\wallA",   # 古堡地板(Floor_base color.jpg)
+]
 OUT_DIR = r"D:\00_DHF_STAR\03_\textures_lava"
 SUFFIX = "_LAVA"
 OVERWRITE = False  # False = 沿用 textures_lava 已做好的圖(快);改了色票要重做才改 True
@@ -43,6 +47,7 @@ TARGETS = {
     "M_WINDOW_Emissive":    ("#FF7A1E", 1.0, False),  # ③ 熔岩橘,只換色相、亮度不動
     "M_FOUTAIN_Base_color": ("#4D443A", 1.0, True),   # ④ 沒有噴泉可刪掉這行
     "M_ASSET_Base_color":   ("#4D443A", 0.6, False),  # ⑤ 多色混一張:只拉 60% 色相、亮度不動,保留部分原色差
+    "Floor_base color":     ("#3A332D", 1.0, True),   # ① 場景實際看到的地板(castal\wallA,1024 jpg)
 }
 
 EXTS = (".png", ".tga", ".jpg", ".jpeg", ".tif", ".tiff", ".exr", ".bmp")
@@ -66,9 +71,10 @@ def hex_to_lin(h):
 
 
 def find_src(stem):
-    for p in glob.glob(os.path.join(SRC_DIR, stem + ".*")):
-        if os.path.splitext(p)[1].lower() in EXTS:
-            return p
+    for d in SRC_DIRS:
+        for p in glob.glob(os.path.join(glob.escape(d), glob.escape(stem) + ".*")):
+            if os.path.splitext(p)[1].lower() in EXTS:
+                return p
     return None
 
 
@@ -114,7 +120,7 @@ def recolor(src, dst, hex_, fac, align):
 def export():
     os.makedirs(OUT_DIR, exist_ok=True)
     done = {}
-    print(f"\n=== 改色 + 改名:{SRC_DIR} → {OUT_DIR} ===")
+    print(f"\n=== 改色 + 改名:{len(SRC_DIRS)} 個來源資料夾 → {OUT_DIR} ===")
     for stem, (hex_, fac, align) in TARGETS.items():
         src = find_src(stem)
         if not src:
