@@ -2,6 +2,12 @@
 
 All notable changes to this skill are documented here.
 
+## [1.9.4] - 2026-12-11 — 更正:Image Extract 位置跑掉 = 手動拖動被記住
+
+- The drift recorded in 1.9.2 was traced by the user to an accidental layer drag that the tool persisted; after "重設工具並清除媒體" and a re-run, positions were correct. Rewrote the bullet: lock layers after extraction, per-layer Position Reset, full reset clears layers (Save to Flow Grid first); AI-caused drift now marked unproven; split grouping still differs per run. Route table updated. New screenshot.
+
+---
+
 ## [1.9.3] - 2026-12-11 — NB3 Gemini app 拆層實測:目前最佳路線
 
 - User test in the Gemini app with a short prompt ("幫我拆層 1.牆壁 2.窗戶 3.柱子 4.火盆") on the 512×512 gothic wall: 4 layers at 2000×2000 full canvas, recomposite matches the original positions, three side-by-side pillars separated, occluded areas filled. Only errors: railing assigned to the wall layer (so the window covers it) and the top cornice duplicated in two layers.
