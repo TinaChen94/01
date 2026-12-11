@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>灰盒導演台 M5</title>
-<meta name="claude:search" content="灰盒導演台第五關：輸出。存多個鏡頭書籤，一鍵輸出 paintover 底圖包（zip：原始畫面、白模、Notan、深度、法線、分割遮罩、線稿、參考圖、相機資料與 Blender 腳本）、多視角 2×2 聯排圖、目前畫面 PNG，以及 GLB 3D 模型。前幾關的相機對位、檢視模式、Notan 與場景清單都保留。給 ControlNet、Nano Banana 或 2D 繪師當底圖用。深色工具介面，類似 camera matching / blockout 對位工具。">
+<title>灰盒導演台 M6</title>
+<meta name="claude:search" content="灰盒導演台：可匯入自己的 GLB、glTF、OBJ、FBX 模型，和概念圖對位、切換檢視模式並輸出底圖。存多個鏡頭書籤，一鍵輸出 paintover 底圖包（zip：原始畫面、白模、Notan、深度、法線、分割遮罩、線稿、參考圖、相機資料與 Blender 腳本）、多視角 2×2 聯排圖、目前畫面 PNG，以及 GLB 3D 模型。前幾關的相機對位、檢視模式、Notan 與場景清單都保留。給 ControlNet、Nano Banana 或 2D 繪師當底圖用。深色工具介面，類似 camera matching / blockout 對位工具。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -105,6 +105,10 @@ body.picking3d #glBox{outline:2px solid var(--acc)}
 .shots button small{display:block;font:11px "JetBrains Mono",monospace;opacity:.7}
 .shots button kbd{margin-right:4px}
 #busy{position:fixed;inset:auto 16px 16px auto;background:var(--acc);color:#1b0d04;padding:10px 16px;border-radius:8px;font-weight:700;box-shadow:0 6px 24px #0006}
+.imp{border:1px solid var(--line);border-radius:6px;padding:8px;margin-top:8px;font-size:13px}
+.imp b{display:block;overflow-wrap:anywhere}
+.imp .sz{color:var(--mute);font:12px "JetBrains Mono",monospace;margin:2px 0 6px}
+.imp .row button{min-height:32px;font-size:12px}
 @media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.stage{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -116,7 +120,7 @@ body.picking3d #glBox{outline:2px solid var(--acc)}
   <feComponentTransfer><feFuncR type="discrete" class="nf"/><feFuncG type="discrete" class="nf"/><feFuncB type="discrete" class="nf"/></feComponentTransfer></filter>
 </svg>
 <header>
- <h1>灰盒導演台 · M5 輸出</h1>
+ <h1>灰盒導演台 · M6 匯入模型</h1>
  <p>熔岩走廊練習題 · 3D 畫面：左鍵旋轉、右鍵平移、滾輪推拉</p>
 </header>
 <div class="wrap">
@@ -138,6 +142,13 @@ body.picking3d #glBox{outline:2px solid var(--acc)}
   <div id="busy" hidden role="status"></div>
  </main>
  <aside class="panel">
+  <section>
+   <h2>匯入模型 <span id="impSum">尚未匯入</span></h2>
+   <label class="btn">選擇模型檔…<input type="file" id="mfile" accept=".glb,.gltf,.obj,.fbx,.bin,image/*" multiple></label>
+   <p class="hint">GLB 最穩。也可以直接把檔案拖進頁面。glTF 若有外部 .bin 或貼圖，請一起選取或一起拖進來。</p>
+   <div id="imps"></div>
+   <div class="row" id="impAct" hidden style="margin-top:6px"><button type="button" id="bOnlyImp">只顯示匯入模型</button><button type="button" id="bAll2">全部顯示</button></div>
+  </section>
   <section>
    <h2>輸出 <span id="resName">QHD · 2560 長邊</span></h2>
    <div class="row" id="res"><button type="button" data-r="1920">FHD<small>1920</small></button><button type="button" data-r="2560" class="on">QHD<small>2560</small></button><button type="button" data-r="3840">4K<small>3840</small></button></div>
@@ -218,12 +229,12 @@ body.picking3d #glBox{outline:2px solid var(--acc)}
   </section>
   <section>
    <details open>
-    <summary>這一關的 4 個觀念</summary>
+    <summary>匯入模型的 4 個觀念</summary>
     <ol>
-     <li><b>底圖包裡每張圖各有用途。</b>深度圖給 ControlNet depth 或讓 AI 懂前後關係；法線圖給 ControlNet normal；分割遮罩（seg）可以分區上色，或在 PS 當選取範圍；線稿給 lineart；Notan 是明暗構圖的目標；白模是光影參考；原始畫面和參考圖用來比對。</li>
-     <li><b>同一台相機、同一尺寸、像素對齊。</b>所以這些圖可以疊成 PS 圖層、互相當遮罩，任何一張都能跟其他張對上。這就是要在 3D 裡輸出，而不是請 AI 各畫一張的原因。</li>
-     <li><b>這就是 B15「灰模當底圖」的上游。</b>把白模或原始畫面當 IMAGE 1 交給 NB2，再附上概念圖當風格參考。換一個鏡頭書籤再輸出一次，就能得到新角度的成品，不用叫 AI 轉視角（AI 不會轉）。</li>
-     <li><b>GLB 進 DCC 軟體。</b>Blender：檔案 → 匯入 → glTF，會自動把 Y 朝上轉成 Z 朝上，zip 裡附的腳本會建好參考相機。Unity 要先裝 glTFast 套件；Unreal 5 可以直接匯入 glb。這份灰盒就成了關卡 blockout 的起點。</li>
+     <li><b>單位和朝向最常出錯。</b>這裡 1 單位 = 1 公尺、Y 朝上，跟 glTF 標準一樣。Blender 匯出 GLB 會自動轉好；從 3ds Max、Maya 來的 FBX 常是公分，匯入後看尺寸，太大就按 ×0.01。</li>
+     <li><b>匯入的模型和清單裡的方塊一視同仁。</b>它會變成場景集合，可以點選、加錨點、反解相機、切檢視模式、輸出底圖包和 GLB。檔案裡若有多個頂層物件，每個會自動成為一個集合，所以在 Blender 先分好集合或父物件，這裡就能分開開關。</li>
+     <li><b>拿自己的模型對位，錨點要重點。</b>預設錨點是給熔岩走廊用的。換成自己的模型後，按「清除錨點」，在模型上挑柱腳、牆角重新點，再按 S 反解。「置中落地」會移動模型，所以要在點錨點之前按。</li>
+     <li><b>模型不會存進頁面。</b>場景清單會記在瀏覽器，但模型檔太大，重新整理後要重新匯入。燈光和相機不會匯入，避免打亂這裡的打光。</li>
     </ol>
    </details>
   </section>
@@ -297,7 +308,7 @@ const DEFAULT_SCENE = {
       { shape: 'box', size: [5, 26, 1], pos: [10, 13, -140], mat: 'glow' } ] }
   ]
 };
-const STORE = 'gbd-m5-scene';
+const STORE = 'gbd-m5-scene'; // 沿用 M5 的清單
 let SCENE = DEFAULT_SCENE;
 try { const s = localStorage.getItem(STORE); if (s) SCENE = JSON.parse(s); } catch (e) { SCENE = DEFAULT_SCENE; }
 // 清單排版：每條規則一行，方便閱讀和修改
@@ -338,7 +349,9 @@ function loadRef(file) {
 $('file').addEventListener('change', e => loadRef(e.target.files[0]));
 document.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drag'); });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
-document.addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drag'); loadRef(e.dataTransfer.files[0]); });
+const MODEL_RE = /\.(glb|gltf|obj|fbx)$/i; let importHook = null;
+document.addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drag');
+  const fs = [...e.dataTransfer.files]; if (fs.some(f => MODEL_RE.test(f.name)) && importHook) importHook(fs); else loadRef(fs[0]); });
 document.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])][0]; if (f) loadRef(f); });
 
 function setOvl(v) { $('ovlOp').value = v; $('ovl').style.opacity = v / 100; $('ovlVal').textContent = v + '%'; $('bOvl').classList.toggle('on', v > 0); }
@@ -439,10 +452,10 @@ function main() {
       });
       counts.push([col, c]); next.add(g);
     });
-    root.traverse(o => o.geometry && o.geometry.dispose()); edgeCache = new Map();
-    root.clear(); root.add(...next.children);
+    root.children.filter(g => !g.userData.imported).forEach(g => g.traverse(o => o.geometry && o.geometry.dispose())); edgeCache = new Map();
+    root.clear(); root.add(...next.children, ...IMP.flatMap(m => m.groups)); baseCounts = counts;
     SCENE = data; if (!Array.isArray(SCENE.anchors)) SCENE.anchors = []; setMode(null); picked = null; sel.visible = false; $('pick').textContent = '點 3D 裡的物件，看它來自清單的哪一條規則。';
-    renderCols(counts); applyVis(); applyView(); if (setFocalRef) { refreshAnchors(true); renderShots(); }
+    renderCols(allCounts()); applyVis(); applyView(); if (setFocalRef) { refreshAnchors(true); renderShots(); }
   }
   function renderCols(counts) {
     $('cols').innerHTML = '';
@@ -556,6 +569,91 @@ function main() {
     const id = b.dataset.id; hidden.has(id) ? hidden.delete(id) : hidden.add(id); applyVis(); });
   $('bAll').addEventListener('click', () => { hidden.clear(); applyVis(); });
 
+  // ── 匯入模型 ──
+  var IMP = [], baseCounts = [], impN = 0;
+  const PAL = ['#4cc3d9', '#f28cb1', '#a3d977', '#f7b267', '#b39ddb', '#80cbc4', '#ffd54f', '#ef9a9a'];
+  const LIB = 'https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/';
+  function allCounts() { return [...baseCounts, ...IMP.flatMap(m => m.groups.map(g => [g.userData.col, g.userData.count]))]; }
+  function loadScript(src) {
+    return new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res();
+      const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('載入失敗，需要連網')); document.head.append(s); });
+  }
+  const hasMesh = o => { let y = false; o.traverse(x => { if (x.isMesh) y = true; }); return y; };
+  function addImport(name, obj) {
+    obj.updateMatrixWorld(true);
+    const junk = []; obj.traverse(o => { if (o.isLight || o.isCamera) junk.push(o); }); junk.forEach(o => o.parent && o.parent.remove(o));
+    let parts = obj.children.filter(hasMesh);
+    while (parts.length === 1 && parts[0].children.filter(hasMesh).length >= 2) parts = parts[0].children.filter(hasMesh);
+    if (!parts.length || parts.length > 16) parts = [obj];
+    const n = ++impN, groups = [];
+    parts.forEach((part, i) => {
+      const col = { id: `imp${n}_${i + 1}`, name: parts.length > 1 ? (part.name || `${name} ${i + 1}`) : name.replace(/\.[^.]+$/, ''), color: PAL[(n + i - 1) % PAL.length], imported: true };
+      const g = new THREE.Group(); g.name = col.id; g.userData = { col, imported: true, count: 0 };
+      g.attach(part);
+      part.traverse(o => { if (o.isMesh) { o.userData = { col, rule: 0, idx: ++g.userData.count, base: o.material }; o.castShadow = o.receiveShadow = false; } });
+      groups.push(g);
+    });
+    const m = { name, groups, scale: 1 }; IMP.push(m); root.add(...groups);
+    renderCols(allCounts()); applyVis(); applyView(); renderImports(); refreshAnchors(true);
+    const s = sizeOf(m); if (Math.max(...s) > 300) setStatus(`「${name}」有 ${Math.round(Math.max(...s))} m 大，可能是公分單位：試試 ×0.01`);
+    else setStatus(`已匯入「${name}」：${groups.reduce((a, g) => a + g.userData.count, 0)} 個網格`);
+  }
+  function boxOf(m) { const b = new THREE.Box3(); m.groups.forEach(g => { g.updateMatrixWorld(true); b.expandByObject(g); }); return b; }
+  function sizeOf(m) { const v = boxOf(m).getSize(new THREE.Vector3()); return [v.x, v.y, v.z]; }
+  function renderImports() {
+    const box = $('imps'); box.innerHTML = '';
+    $('impSum').textContent = IMP.length ? `${IMP.length} 個檔案` : '尚未匯入'; $('impAct').hidden = !IMP.length;
+    IMP.forEach(m => {
+      const d = document.createElement('div'); d.className = 'imp';
+      const b = document.createElement('b'); b.textContent = m.name;
+      const sz = document.createElement('div'); sz.className = 'sz'; sz.textContent = `${sizeOf(m).map(x => x.toFixed(2)).join(' × ')} m · 縮放 ×${m.scale}`;
+      const r1 = document.createElement('div'); r1.className = 'row';
+      for (const s of [0.01, 0.1, 1, 10, 100]) { const x = document.createElement('button'); x.type = 'button'; x.textContent = '×' + s; x.classList.toggle('on', m.scale === s);
+        x.onclick = () => { m.groups.forEach(g => { g.position.multiplyScalar(s / m.scale); g.scale.setScalar(s); }); m.scale = s; renderImports(); refreshAnchors(true); }; r1.append(x); }
+      const r2 = document.createElement('div'); r2.className = 'row'; r2.style.marginTop = '6px';
+      const c = document.createElement('button'); c.type = 'button'; c.textContent = '置中落地';
+      c.onclick = () => { const bb = boxOf(m), ctr = bb.getCenter(new THREE.Vector3()), off = new THREE.Vector3(-ctr.x, -bb.min.y, -ctr.z);
+        m.groups.forEach(g => g.position.add(off)); renderImports(); refreshAnchors(true); setStatus('已移到原點、底部貼齊地面'); };
+      const f = document.createElement('button'); f.type = 'button'; f.textContent = '鏡頭對準';
+      f.onclick = () => { const bb = boxOf(m), ctr = bb.getCenter(new THREE.Vector3()), r = bb.getSize(new THREE.Vector3()).length() / 2;
+        const dist = r / Math.tan(cam.fov * Math.PI / 360) * 1.1; ctl.target.copy(ctr); cam.position.copy(ctr).add(new THREE.Vector3(0.6, 0.45, 1).normalize().multiplyScalar(dist)); ctl.update(); };
+      const del = document.createElement('button'); del.type = 'button'; del.textContent = '移除';
+      del.onclick = () => { m.groups.forEach(g => { g.traverse(o => o.geometry && o.geometry.dispose()); root.remove(g); hidden.delete(g.name); });
+        IMP.splice(IMP.indexOf(m), 1); picked = null; sel.visible = false; renderCols(allCounts()); applyVis(); renderImports(); refreshAnchors(true); };
+      r2.append(c, f, del); d.append(b, sz, r1, r2); box.append(d);
+    });
+  }
+  async function importFiles(list) {
+    const files = [...list], models = files.filter(f => MODEL_RE.test(f.name));
+    if (!models.length) { setStatus('沒有可讀的模型檔（.glb .gltf .obj .fbx）'); return; }
+    const urls = new Map(files.map(f => [f.name, URL.createObjectURL(f)]));
+    const mgr = new THREE.LoadingManager(); mgr.setURLModifier(u => urls.get(decodeURIComponent(u.split(/[\\/]/).pop().split('?')[0])) || u);
+    busy('讀取模型中…');
+    for (const f of models) {
+      const ext = f.name.split('.').pop().toLowerCase();
+      try {
+        let obj;
+        if (ext === 'glb' || ext === 'gltf') {
+          await loadScript(LIB + 'loaders/GLTFLoader.js');
+          obj = (await new Promise((res, rej) => new THREE.GLTFLoader(mgr).load(urls.get(f.name), res, undefined, rej))).scene;
+        } else if (ext === 'obj') {
+          await loadScript(LIB + 'loaders/OBJLoader.js'); obj = new THREE.OBJLoader(mgr).parse(await f.text());
+          obj.traverse(o => { if (o.isMesh) o.material = MATS.grey; });
+        } else {
+          await loadScript(LIB + 'libs/fflate.min.js'); await loadScript(LIB + 'loaders/FBXLoader.js');
+          obj = new THREE.FBXLoader(mgr).parse(await f.arrayBuffer(), '');
+        }
+        if (!hasMesh(obj)) throw new Error('檔案裡沒有網格');
+        addImport(f.name, obj);
+      } catch (e) { setStatus(`「${f.name}」讀取失敗：${(e && e.message) || e}${ext === 'glb' ? '（若是 Draco 壓縮的 glb，請在 Blender 匯出時關掉壓縮）' : ''}`); }
+    }
+    busy(''); setTimeout(() => urls.forEach(u => URL.revokeObjectURL(u)), 120000);
+  }
+  importHook = importFiles;
+  $('mfile').addEventListener('change', e => { importFiles(e.target.files); e.target.value = ''; });
+  $('bOnlyImp').addEventListener('click', () => { baseCounts.forEach(([c]) => hidden.add(c.id)); applyVis(); });
+  $('bAll2').addEventListener('click', () => { hidden.clear(); applyVis(); });
+
   // 點選：沒拖曳才算點擊
   const ray = new THREE.Raycaster(); let down = null;
   canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
@@ -571,8 +669,9 @@ function main() {
     picked = hit ? hit.object : null; sel.visible = !!picked;
     if (!picked) { $('pick').textContent = '沒點到物件。'; return; }
     sel.setFromObject(picked);
-    const u = picked.userData, p = picked.position;
-    $('pick').textContent = `${u.col.name} · 第 ${u.rule} 條規則 · 第 ${u.idx} 件 · 位置 ${n1(p.x)}, ${n1(p.y)}, ${n1(p.z)}`;
+    const u = picked.userData, p = hit.point;
+    $('pick').textContent = u.col.imported ? `${u.col.name} · 匯入模型 · 第 ${u.idx} 件 · 點在 ${n1(p.x)}, ${n1(p.y)}, ${n1(p.z)}`
+      : `${u.col.name} · 第 ${u.rule} 條規則 · 第 ${u.idx} 件 · 位置 ${n1(picked.position.x)}, ${n1(picked.position.y)}, ${n1(picked.position.z)}`;
   });
 
   // ── 相機對位 ──
@@ -872,7 +971,7 @@ function main() {
       const list = [['01_beauty', P.beauty], ['02_clay', P.clay], ['03_notan', notanOf(P.beauty)], ['04_depth', P.depth], ['05_normal', P.normal], ['06_seg', P.seg], ['07_lineart', P.line]];
       for (const [n, cv] of list) zip.file(f + n + '.png', await toBlob(cv));
       zip.file(f + 'camera.json', JSON.stringify(camInfo(c, W, H), null, 1));
-      zip.file(f + 'seg_colors.json', JSON.stringify(Object.fromEntries(SCENE.collections.map(x => [x.name, x.color])), null, 1));
+      zip.file(f + 'seg_colors.json', JSON.stringify(Object.fromEntries(allCounts().map(([x]) => [x.name, x.color])), null, 1));
       zip.file(f + 'blender_camera.py', blenderScript(V(c.pos), V(c.tgt), c.f, W, H));
       zip.file(f + 'README.txt', ['灰盒導演台 paintover 底圖包', `尺寸 ${W}×${H}，所有圖同一台相機、像素對齊。`, '',
         '00 reference  參考概念圖', '01 beauty     灰模原始畫面（火焰發光）', '02 clay       白模：光影與體積參考',
