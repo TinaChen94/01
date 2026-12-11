@@ -90,7 +90,7 @@ python3 scripts/gen_stats.py --no-fetch # 離線(略過 git fetch)
 | **B16** | 哥德地城資產組(柱子→窗戶):3/4 三視圖重建 + 摳圖 + 去光鎖柱子母色票 | concept→3D / de-lit | 🟡 摳圖+去光三件驗證(骷髏✅/龕⚠️/窗框⚠️);**B15 下游**;去光扁平化慘敗→修法 | 24 |
 | **C1** | 模組化走廊灰模 Bake → 驗接縫(Blender pipeline;腳本 ×8 `tools/blender-modular-bake/`) | [C 群] 自動化 / DCC 腳本 | ✅ 15~16 模組 bake + 巡接縫;TURN 殘留反面待修 | — |
 | **C2** | 正式貼圖 → 單張 Combined Bake(古堡打光二版;腳本 ×6 `tools/blender-final-bake/`) | [C 群] 自動化 / DCC 腳本 | ✅ VERSION 3 定案(暫時相機治反光);地板分層 C3 待補 | — |
-| **D1** | Nano Banana 3 不同平台測試:哥德牆面拆層(Leonardo / Flow ×2 / Gemini) | [D 群] 新模型 / 平台實測 | ✅ Gemini T4 定版指令 + 換圖模板;遮罩法待補 | 10 |
+| **D1** | Nano Banana 3 不同平台測試:哥德牆面拆層(Leonardo / Flow ×2 / Gemini) | [D 群] 新模型 / 平台實測 | ✅ Gemini T4 定版指令 + 換圖模板;遮罩法待補 | 35 |
 | **graveyard-props** | 墓園道具(欄杆 / 門柱 / 墓碑) | 去背 job | ⚠️ 墓碑待做、無圖入庫 | 0 |
 | **plants-cutout** | 立體寬葉植物去背(SAM 方框;苔蘚同色分不開) | 去背 job(純 matting) | ✅ 完成(透明母檔 + 橘底 + v1/v2 變體) | 5 |
 

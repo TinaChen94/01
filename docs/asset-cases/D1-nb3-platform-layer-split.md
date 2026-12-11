@@ -38,19 +38,21 @@
 | 並排三柱 | — | 合一層 | ✂ 分不開(要 Save to Flow Grid 再拆) | ✅ 分開 |
 | 主要坑 | 拿掉光源連打光一起改 | 元素重複/遺失 | 單層 Download PNG 丟位置;每次分法不同 | 每層重畫 → 色調/磚塊/線條跟原圖不同 |
 
-截圖(skill 圖庫 `.claude/skills/ai-media-generator/examples/images/`):
-- Leonardo:`nb3-leonardo-layer-split-test.webp`
-- Flow 聊天代理:`nb3-flow-chat-split-r1-white.png`(白底)、`nb3-flow-chat-split-r2-transparent.png`
-- Flow Image Extract:`nb3-flow-image-extract-*.png/webp`、`nb3-flow-export-single-layer-*.png`、`nb3-flow-download-png-centered-misplaced.png`
 
 ### 1.1 Leonardo(NB2)
 - 指令「拆層 1.牆壁 2.柱子 3.窗戶」→ 只回 1 張(柱子、窗戶、火盆都拿掉的乾淨牆)。
 - 構圖跑掉(下方多灰帶、頂部紅窗消失);火盆拿掉後整張變冷紫 —— **拿掉光源 = 打光一起改**。
 - Leonardo 不在 NB3 官方平台名單;已驗證的 Leonardo 配方(B1/B16/SOP AI PBR)照舊。
 
+![Leonardo 拆層:只回 1 張](images/d1-leonardo-split.webp)
+
 ### 1.2 Flow 聊天代理
 - 第 1 輪:3 層但**白底**、牆壁層被重新裁切置中。第 2 輪加「透明背景 PNG」→ 透明、看似保留原位。
 - 代理把指令改寫成逐層萃取(「僅保留柱子…背景為純白」)→ 元素重複(頂部紅窗兩層都有)、沒點名的弄丟(欄杆、地板帶)。
+
+| 第 1 輪(白底) | 第 2 輪(透明) |
+|---|---|
+| ![](images/d1-flow-chat-split-r1-white.png) | ![](images/d1-flow-chat-split-r2-transparent.png) |
 
 ### 1.3 Flow Image Extract(探索工具 → Nano Banana 3 tools)
 - 自動按深度切 5 層(後牆 / 拱門牆 / 彩窗 / 柱子+欄杆 / 火盆);同深度合併。
@@ -60,6 +62,18 @@
 - ❌ 單層 **Download PNG** = 裁切小圖、不帶位置,PS 置中貼上 → 疊錯。
   ✅ **只開一層的眼睛 → Export → Export flattened PNG** = 整張畫布透明 PNG、位置正確。
 - 拆出的層也會色偏(欄杆變灰、牆偏洋紅、火光溢色變弱)。
+
+| 自動深度分層(爆炸圖) | Remix 再拆:三根柱子分開 | ✂ 同畫布遞迴拆到 7 層 |
+|---|---|---|
+| ![](images/d1-flow-image-extract-depth-layers.webp) | ![](images/d1-flow-image-extract-remix-pillars.png) | ![](images/d1-flow-image-extract-inplace-split-7layers.png) |
+
+| 位置跑掉(手動拖過被記住) | 重設工具後對齊 | ❌ 單層 Download PNG 置中疊錯 |
+|---|---|---|
+| ![](images/d1-flow-image-extract-position-drift.webp) | ![](images/d1-flow-image-extract-after-reset-aligned.webp) | ![](images/d1-flow-download-png-centered-misplaced.png) |
+
+| ✅ 只開一層 → Export flattened PNG | 匯出結果(整張畫布、位置正確) |
+|---|---|
+| ![](images/d1-flow-export-single-layer-fullcanvas.png) | ![](images/d1-flow-export-single-layer-result.png) |
 
 ---
 
@@ -86,6 +100,10 @@
 ```
 → 位置準、三柱分開,但欄杆歸到牆壁層被彩窗蓋住;簷口在柱子層和牆壁層重複。
 
+| 牆壁 | 窗戶 | 柱子 | 火盆 |
+|---|---|---|---|
+| ![](images/d1-gemini-t1-1-wall.jpg) | ![](images/d1-gemini-t1-2-window.webp) | ![](images/d1-gemini-t1-3-pillars.webp) | ![](images/d1-gemini-t1-4-brazier.webp) |
+
 ### T2 指令(逐字)
 ```
 幫我拆層，每層輸出跟原圖一樣大的透明背景 PNG，物件留在原本的位置。
@@ -107,13 +125,21 @@
 ```
 → 欄杆修好、暖光保住;但地板被畫成透視地磚 + 踢腳線、頂部直條消失、整體偏暖。
 
+| 牆壁 | 窗戶 | 欄杆 | 柱子 | 火盆 |
+|---|---|---|---|---|
+| ![](images/d1-gemini-t2-1-wall.jpg) | ![](images/d1-gemini-t2-2-window.webp) | ![](images/d1-gemini-t2-3-railing.webp) | ![](images/d1-gemini-t2-4-pillars.webp) | ![](images/d1-gemini-t2-5-brazier.webp) |
+
 ### T3 指令
 = T4 結構,但「規則」第 2、3 條是:
 ```
 - 原圖看得到的部分要照原圖複製，顏色、亮度、飽和度、光影、線條都不要改，不要重畫、不要調色、不要提亮、不要去光。
 - 保留原圖的紫藍色調，以及火盆照在牆壁、左柱、欄杆上的橘色暖光。
 ```
-→ 結構全對,但「保留紫藍色調」被放大 → 整體偏深偏紫。
+→ 結構全對,但「保留紫藍色調」被放大 → 整體偏深偏紫。(輸出 1024)
+
+| 牆壁 | 窗戶 | 欄杆 | 柱子 | 火盆 |
+|---|---|---|---|---|
+| ![](images/d1-gemini-t3-1-wall.jpg) | ![](images/d1-gemini-t3-2-window.webp) | ![](images/d1-gemini-t3-3-railing.webp) | ![](images/d1-gemini-t3-4-pillars.webp) | ![](images/d1-gemini-t3-5-brazier.webp) |
 
 ### ⭐ T4 指令(定版,逐字)
 ```
