@@ -1,4 +1,4 @@
-# LAVA貼圖改色_v5(02_recolor_rename_textures.py)— 熔岩要塞打光預演:貼圖「改色 + 改名」+ 一鍵切換原圖/熔岩色(多資料夾)
+# LAVA貼圖改色_v5改色材質切換(02_recolor_rename_textures.py)— 熔岩要塞打光預演:貼圖「改色 + 改名」+ 一鍵切換原圖/熔岩色(多資料夾)
 #
 # 做什麼:
 #   1) 讀 SRC_DIRS(可多個資料夾)裡挑好的 Base_color / Emissive 貼圖
