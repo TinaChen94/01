@@ -1,4 +1,4 @@
-# LAVA_暖光切換v1(03_warm_light_toggle.py)— 熔岩要塞打光預演:古堡燈光一鍵換成暖光(可切回)
+# LAVA_暖光切換v2(03_warm_light_toggle.py)— 熔岩要塞打光預演:古堡燈光換成「冷暗底 + 暖光點」(可切回)
 #
 # 做什麼:依 CASTAL_light 底下的 Collection 名稱,把燈分類後整批改顏色 / 強度,或關掉;
 #         幾盞會發光的材質(窗光片、天花板發光片、中庭)也一起換。
@@ -17,22 +17,23 @@ ROOT = "CASTAL_light"
 # Collection 名稱含(不分大小寫): (目標 HEX, 強度倍率)   ;  "OFF" = 關掉
 # 由上往下比對,先符合的先用(所以 wallfire_floor 要排在 wallfire 前面)
 RULES = [
-    ("roompointlight", ("#8A3A1E", 0.5)),   # 原本深藍紫室內補光 → 暗暖補光、強度減半
-    ("ceiling",        ("#A04A2A", 0.5)),   # 原本青藍天花板光 → 熔岩反射到拱頂的暗紅暖光
-    ("window_gobo",    ("#FF5A1A", 1.0)),   # 原本藍白窗戶投影光 → 熔岩窗光
-    ("windowlight",    ("#FF5A1A", 1.0)),   # 原本藍白窗面光(Area)→ 熔岩窗光
-    ("wallfire_floor", ("#FF7800", 1.0)),   # 壁火往地面打的光(裡面混了幾盞藍色的,一起改暖)
-    ("wallfire",       ("#FF8A3D", 1.0)),   # 壁火 → 火盆(原本 #FF8546,幾乎不變)
+    # v2 原則(對照 2D 設定 + B15 Part 7):暗部維持冷紫,暖光只在光源附近 → 補光不能染暖
+    ("roompointlight", ("#6A5A8A", 0.5)),   # 室內補光:原本飽和藍紫 → 降飽和的灰紫,強度減半
+    ("ceiling",        ("#5E5578", 0.4)),   # 拱頂補光:暗灰紫(2D 拱頂是冷暗的)
+    ("window_gobo",    ("#FF6A2A", 0.35)),  # 熔岩窗投影光:只在窗前一圈,不鋪滿整面牆
+    ("windowlight",    ("#FF6A2A", 0.3)),   # 熔岩窗面光(Area,原本 16000 W 很強)
+    ("wallfire_floor", ("#FF7800", 0.6)),   # 火盆往地面的光圈
+    ("wallfire",       ("#FF8A3D", 1.0)),   # 火盆本體光
     ("patio",          "OFF"),              # 十字中庭月光 → 關(之後破屋頂再改破洞紅天光)
     ("flag_light",     "OFF"),              # 照旗子的燈 → 關
 ]
 
 # 會發光的材質:材質名: 目標 HEX ; "OFF" = 不發光
 EMISSIVE_RULES = {
-    "WindowLight1F1":    "#FF5A1A",
-    "WindowLight2F":     "#FF5A1A",
-    "celling_plane_HA":  "#A04A2A",
-    "celling_plane_VA":  "#A04A2A",
+    "WindowLight1F1":    "#FF6A2A",
+    "WindowLight2F":     "#FF6A2A",
+    "celling_plane_HA":  "#5E5578",
+    "celling_plane_VA":  "#5E5578",
     "Patio_SM_TURN":     "OFF",
 }
 
