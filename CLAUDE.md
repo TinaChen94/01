@@ -69,7 +69,7 @@
   (模組中央眼高,Active Camera)治反光發白;腳本 `tools/blender-final-bake/`(地板分層 C3 待補)。
   使用者說「照 C2」「照 C1+C2」「Combined bake」「正式 bake」即指此 — 先讀檔再動手
 - **D1** — Nano Banana 3 不同平台測試(哥德牆面拆層):Leonardo(NB2 不能拆)/ Flow 聊天代理 /
-  Flow Image Extract(✂ 拆、⅄ 合、只開一層 Export flattened PNG)/ ⭐ **Gemini app**(拆資產首選);
+  Flow Image Extract(✂ 拆、⅄ 合、只開一層 Export flattened PNG)/ ⭐ **Gemini 網頁版**(gemini.google.com,拆資產首選);
   Gemini 四輪迭代 → T4 定版指令 + 換圖模板。**教訓:結構靠逐項點名;顏色寫「跟原圖一樣、不要變得更 X」,
   寫「保留 X 色調」會被放大**。使用者說「照 D1」「D1 拆層」「Gemini 拆層」「NB3 拆層模板」即指此 — 先讀檔再動手
 - **SOP 打光公式** — `docs/asset-cases/SOP-style-relight.md`:

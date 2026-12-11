@@ -43,14 +43,14 @@
 | 路線 | 平台 | 能做什麼 | 用在 |
 |---|---|---|---|
 | **舊式單張編輯** | **Leonardo**(NB2,配合 Universal Upscaler)| 一次請求 = 一張圖;**無拆層、無原生透明**;creativity / Style None 可控 | **所有已驗證配方**(B1/B2/B4/B5/B13/B15/B16、SOP AI PBR)— 照舊,不換 |
-| **NB3 完整能力** | ⭐ **Gemini app**(拆資產實測最佳,見 §3.2.0)、**Google Flow**(影像編輯器 + 8 個 Flow Tools:拆層、SVG 萃取、文字處理;批次編輯 ≤5 張;進階功能需 AI Pro/Ultra;**編輯器與 Tools 只有網頁版**)、**Gemini app**、**AI Studio / Gemini API**(付費)、Antigravity | 拆層、物件隔離、透明、SVG、HEX | 新任務 / 拆層 / 透明資產;舊配方的「NB3 替代步驟」先 A/B 再採用 |
+| **NB3 完整能力** | ⭐ **Gemini 網頁版**(gemini.google.com;拆資產實測最佳,見 §3.2.0)、**Google Flow**(影像編輯器 + 8 個 Flow Tools:拆層、SVG 萃取、文字處理;批次編輯 ≤5 張;進階功能需 AI Pro/Ultra;**編輯器與 Tools 只有網頁版**)、**Gemini app**、**AI Studio / Gemini API**(付費)、Antigravity | 拆層、物件隔離、透明、SVG、HEX | 新任務 / 拆層 / 透明資產;舊配方的「NB3 替代步驟」先 A/B 再採用 |
 
 **實測證據(2026-12-11,使用者):** Leonardo 輸入哥德牆面 + 「拆層 1.牆壁 2.柱子 3.窗戶」→ **只回 1 張**(= 乾淨牆面);柱子/窗戶層沒出、無透明、**構圖偏移**(下方多灰帶、頂部紅窗消失)、拿掉火盆後**整張打光變冷**。圖:`examples/images/nb3-leonardo-layer-split-test.webp`。
 → 在 Leonardo 上要「拆層」只能**一層一請求**(①「移除柱子與窗戶」得乾淨牆 ②「只畫出柱子,置於 #808080 純灰底」…),且每張都要檢查構圖有沒有跑。
 
 #### 3.2.0 拆層路線結論(2026-12-11 實測,同一張 512×512 哥德牆面)【實測】
 
-| | Leonardo | Flow 聊天代理 | Flow Image Extract | ⭐ **Gemini app** |
+| | Leonardo | Flow 聊天代理 | Flow Image Extract | ⭐ **Gemini 網頁版** |
 |---|---|---|---|---|
 | 指令 | 拆層 1.牆壁 2.柱子 3.窗戶 | 同左(+透明背景 PNG) | 工具自動 | **幫我拆層 1.牆壁 2.窗戶 3.柱子 4.火盆** |
 | 層數 | 1 | 3 | 5~7(按深度) | 4(按物件) |
@@ -60,7 +60,7 @@
 | 並排柱子 | — | 合在一層 | ✂ 分不開 | **✅ 三根分開** |
 | 主要問題 | 不能拆層 | 白底預設、元素重複/遺失 | 512、分法每次不同 | 欄杆歸錯層、簷口重複 |
 
-**→ 拆資產首選 Gemini app**(指令短即可);要 2.5D 深度分層再考慮 Flow Image Extract。
+**→ 拆資產首選 Gemini 網頁版**(指令短即可);要 2.5D 深度分層再考慮 Flow Image Extract。
 
 **Gemini 實測細節**
 - 四層都是 2000×2000 整張畫布,物件留在原位;疊回去位置與原圖一致(柱子、彩窗、火盆、紅窗、牆上尖角都對)。

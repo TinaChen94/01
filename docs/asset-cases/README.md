@@ -80,7 +80,7 @@
 
 | 資產 | 紀錄 | 內容 |
 |---|---|---|
-| **D1 Nano Banana 3 不同平台測試:哥德牆面拆層** | [D1-nb3-platform-layer-split.md](D1-nb3-platform-layer-split.md) | ✅ Leonardo(NB2,不能拆)/ Flow 聊天代理 / Flow Image Extract(✂ 拆 ⅄ 合、Export flattened PNG)/ ⭐ Gemini app 四路線對照;Gemini 四輪指令迭代 → **T4 定版**(逐項點名 + 「跟原圖一樣、不要變得更 X」;強調特徵會被放大)+ 換圖模板 + 驗收 checklist;35 圖(四平台截圖 + Gemini 四輪全部單層與疊合) |
+| **D1 Nano Banana 3 不同平台測試:哥德牆面拆層** | [D1-nb3-platform-layer-split.md](D1-nb3-platform-layer-split.md) | ✅ Leonardo(NB2,不能拆)/ Flow 聊天代理 / Flow Image Extract(✂ 拆 ⅄ 合、Export flattened PNG)/ ⭐ Gemini 網頁版 四路線對照;Gemini 四輪指令迭代 → **T4 定版**(逐項點名 + 「跟原圖一樣、不要變得更 X」;強調特徵會被放大)+ 換圖模板 + 驗收 checklist;35 圖(四平台截圖 + Gemini 四輪全部單層與疊合) |
 
 ## 固定公式(SOP)
 

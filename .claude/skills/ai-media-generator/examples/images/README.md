@@ -25,7 +25,7 @@
 | `nb3-flow-image-extract-position-drift.webp` | Image Extract 位置跑掉實例(2D View):彩窗層下緣超出地板線 —— **事後查明是曾手動拖動圖層、工具記住位置**;左上另有原圖沒有的羊頭骨(補畫加料) |
 | `nb3-flow-image-extract-after-reset-aligned.webp` | 按「重設工具並清除媒體」重跑後:位置正確;本輪分法不同(彩窗留在 Background、火盆+牆上尖角同一層) |
 
-### NB3 — Gemini app 拆層(2026-12-11,使用者;指令「幫我拆層 1.牆壁 2.窗戶 3.柱子 4.火盆」)
+### NB3 — Gemini 網頁版拆層(2026-12-11,使用者;指令「幫我拆層 1.牆壁 2.窗戶 3.柱子 4.火盆」)
 
 | 檔名 | 內容 |
 |---|---|

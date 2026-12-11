@@ -2,6 +2,12 @@
 
 All notable changes to this skill are documented here.
 
+## [1.10.1] - 2026-12-11 — 更正:實測平台是 Gemini 網頁版
+
+- The Gemini layer-split tests (D1 T1~T4) ran on the Gemini web version (gemini.google.com), not the mobile app. Renamed the tested route to 「Gemini 網頁版」 in nano-banana.md, asset-cutout, images README, D1, case index and CLAUDE.md. Official-availability mentions of "Gemini app" (Google's product name) left as is; older changelog entries unchanged.
+
+---
+
 ## [1.10.0] - 2026-12-11 — Gemini 拆層定版指令(案例 D1)
 
 - New §3.2.2: four Gemini layer-split rounds on the gothic wall (T1 one-liner → T4 final). Rules: name every element per layer + stacking order + "unlisted goes to background"; write colour as "same as original, don't get darker / more <hue> / more saturated / sharper" — asking to "keep" a hue or glow makes Gemini exaggerate it; size instructions are ignored (1024/2000). Reusable template, residual limits (redraw grain, brick layout), Gemini object layers verified as true-alpha webp. "改良版指令(待實跑)" replaced by pointer. Full record: `docs/asset-cases/D1-nb3-platform-layer-split.md` (new D group = model/platform tests).
