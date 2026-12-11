@@ -22,3 +22,4 @@
 | `nb3-flow-image-extract-depth-layers.webp` | Flow「Image Extract」工具:自動按**深度**拆 5 層(後牆 / 拱門 / 彩窗 / 柱子+欄杆 / 火盆),**工作解析度 512**,每層裁切 + X/Y 座標 |
 | `nb3-flow-image-extract-remix-pillars.png` | 遞迴拆法 A:柱子+欄杆層 Save to Flow Grid → 再跑 Image Extract → 三根柱子 + 欄杆分開(但另開 Remix 專案) |
 | `nb3-flow-image-extract-inplace-split-7layers.png` | 遞迴拆法 B(推薦):同一畫布選層按 ✂(拆層)→ 拆成「· Front / · Back」,一路拆到 7 層;並排同深度的三根柱子分不開。(⅄ 是合併) |
+| `nb3-flow-image-extract-position-drift.webp` | Image Extract 位置跑掉實例(2D View):彩窗層(190×447)下緣超出地板線、窗型變窄;左上多出原圖沒有的羊頭骨;與前一輪各層尺寸不同(不可重現) |

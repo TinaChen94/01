@@ -2,6 +2,13 @@
 
 All notable changes to this skill are documented here.
 
+## [1.9.2] - 2026-12-11 — NB3 Image Extract 位置漂移坑
+
+- `references/nano-banana.md` §3.2.1: layers drift (each layer regenerated then placed by bounding box; small objects re-framed; window layer overshot the floor line, hallucinated skull ornament; layer sizes differ per run). Check in 2D View; fixes: original as 50% reference layer + per-layer X/Y/Scale, per-layer re-run prompt, re-run whole set, mask approach (untested). Screenshot added.
+- `asset-cutout`: NB3 checklist item 7.
+
+---
+
 ## [1.9.1] - 2026-12-11 — NB3 Flow 拆層實測(聊天代理 vs Image Extract + 同畫布遞迴拆)
 
 User's hands-on Flow tests on the same gothic wall, recorded in `references/nano-banana.md` §3.2.1 with 5 screenshots in `examples/images/`:
