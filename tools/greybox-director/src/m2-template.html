@@ -35,7 +35,10 @@ header p{margin:0;color:var(--mute);font-size:13px}
  linear-gradient(0deg,transparent calc(33.333% - .5px),#fff6 calc(33.333% - .5px) calc(33.333% + .5px),transparent 0,transparent calc(66.666% - .5px),#fff6 calc(66.666% - .5px) calc(66.666% + .5px),transparent 0)}
 body.nothirds .thirds{display:none}
 figcaption{position:absolute;left:8px;bottom:8px;background:#000a;color:#eee;font:12px/1.4 "JetBrains Mono",monospace;padding:3px 8px;border-radius:4px;pointer-events:none}
-#glMsg{position:absolute;inset:0;display:grid;place-items:center;color:#aaa;font-size:14px;pointer-events:none}
+#glMsg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;padding:16px;color:#ccc;font-size:14px;text-align:center;background:#000c}
+#glMsg[hidden]{display:none}
+#glMsg ol{text-align:left;margin:0;padding-left:20px;font-size:13px;max-width:34em}
+#glMsg button{color:#eee;border-color:#666}
 .hud{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px}
 .hud dl{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:0;font:12.5px/1.5 "JetBrains Mono",monospace}
 .hud dt{color:var(--mute)}.hud dd{margin:0;white-space:nowrap}
@@ -84,7 +87,7 @@ body.drag .frame{outline:2px dashed var(--acc)}
  <main>
   <div class="stage" id="stage">
    <figure class="frame" id="refBox"><img id="refImg" alt="參考概念圖" src="__REF__"><div class="thirds"></div><figcaption>參考圖 · <span id="refName">B15 熔岩走廊</span> · <span id="refSize"></span></figcaption></figure>
-   <figure class="frame" id="glBox"><canvas id="gl"></canvas><img id="ovl" alt=""><div class="thirds"></div><div id="glMsg">3D 載入中…</div><figcaption>3D 灰盒 · <span id="glSize"></span></figcaption></figure>
+   <figure class="frame" id="glBox"><canvas id="gl"></canvas><img id="ovl" alt=""><div class="thirds"></div><div id="glMsg" role="status"><span>3D 載入中…</span></div><figcaption>3D 灰盒 · <span id="glSize"></span></figcaption></figure>
   </div>
   <div class="hud">
    <dl><dt>CAM loc</dt><dd id="hLoc">–</dd><dt>target</dt><dd id="hTgt">–</dd><dt>lens</dt><dd id="hLens">–</dd></dl>
@@ -214,6 +217,14 @@ const fovOf = f => 2 * Math.atan(18 / f) * 180 / Math.PI;
 const n1 = v => v.toFixed(1);
 let focal = 24, ar = 16 / 9;
 
+function glNote(msg, retry, help) {
+  const m = $('glMsg'); m.hidden = false; m.innerHTML = '';
+  const s = document.createElement('span'); s.textContent = msg; m.append(s);
+  if (help) { const ol = document.createElement('ol');
+    for (const x of ['把其他開著 3D 的分頁關掉，再按重試', '完全關閉瀏覽器再重開（Chrome 在顯示卡出錯幾次後，會暫時封鎖這個網站的 3D，重開就會解除）', 'Chrome 設定 → 系統 →「使用圖形加速功能」要開啟', '在網址列輸入 chrome://gpu，看 WebGL 那行是不是 Hardware accelerated'])
+    { const li = document.createElement('li'); li.textContent = x; ol.append(li); } m.append(ol); }
+  if (retry) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '重試'; b.onclick = () => location.reload(); m.append(b); }
+}
 function setStatus(t) { $('status').textContent = t; clearTimeout(setStatus.t); setStatus.t = setTimeout(() => $('status').textContent = '', 4000); }
 function setAspect(w, h) { ar = w / h; $('stage').style.setProperty('--ar', w + ' / ' + h); $('refSize').textContent = w + ' × ' + h; }
 
@@ -243,7 +254,20 @@ $('bThirds').addEventListener('click', toggleThirds);
 
 function main() {
   const canvas = $('gl'), box = $('glBox');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  // 依序嘗試：高品質 → 關抗鋸齒 → 低耗電模式；都失敗才算瀏覽器不給 WebGL
+  let renderer = null;
+  for (const o of [{ antialias: true }, { antialias: false }, { antialias: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: false }]) {
+    try { renderer = new THREE.WebGLRenderer({ canvas, ...o }); break; } catch (e) { /* 換下一組設定 */ }
+  }
+  if (!renderer) throw Object.assign(new Error('webgl'), { gl: true });
+  let lost = false, parked = false;
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; if (!parked) glNote('3D 暫停了：顯示卡資源被瀏覽器收回（通常是同時開太多 3D 分頁）。', true); });
+  canvas.addEventListener('webglcontextrestored', () => { lost = false; $('glMsg').hidden = true; });
+  // 分頁切到背景時先釋放顯示卡資源，切回來再恢復，減少多個 3D 分頁互搶
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && !lost) { parked = true; renderer.forceContextLoss(); }
+    else if (!document.hidden && parked) { parked = false; renderer.forceContextRestore(); }
+  });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
   const scene = new THREE.Scene();
@@ -439,14 +463,17 @@ function main() {
     else if (k === 'c') toggleTint();
   });
 
-  $('glMsg').remove();
+  $('glMsg').hidden = true;
   goRef(); resize();
-  (function loop() { requestAnimationFrame(loop); ctl.update(); renderer.render(scene, cam); })();
+  (function loop() { requestAnimationFrame(loop); if (lost) return; ctl.update(); renderer.render(scene, cam); })();
 }
 
 if (window.THREE && THREE.OrbitControls) {
-  try { main(); } catch (err) { $('glMsg').textContent = '3D 無法啟動：' + err.message; }
-} else $('glMsg').textContent = 'three.js 沒有載入（需要連網）';
+  try { main(); } catch (err) {
+    if (err.gl) glNote('這個瀏覽器目前不允許 3D（WebGL）。', true, true);
+    else glNote('3D 無法啟動：' + err.message, true);
+  }
+} else glNote('three.js 沒有載入（需要連網），請重新整理。', true);
 }
 </script>
 </body>
