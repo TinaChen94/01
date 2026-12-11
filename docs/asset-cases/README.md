@@ -5,6 +5,7 @@
 - **A 群 — 資產拆解 / 去背**:概念圖 → 去背 / 補圖 / 多視圖重建 / 局部調色(對應 `/asset-cutout` + `ai-media-generator` 的 concept→3D pipeline)。
 - **B 群 — 背景 / 模組 / 管線**:灰盒 → game art 背景、4K 放大與材質細節、master 套圖變體 / 主題翻譯、三相機 → 引擎移植、風格 DNA、跨圖天空移植…。
 - **C 群 — 自動化 / DCC 腳本管線**:Blender(及其他 DCC)批次腳本把重複操作流水線化,每案附 `tools/` 腳本。
+- **D 群 — 新模型 / 平台實測**:新模型上線時,同一張圖跨平台跑同一任務,記錄能力差異與定版指令(結論同步進 skill)。
 
 > 📊 **本頁只管「去哪讀哪個案例」。** 要看**數字 / 進度 / 改幾次 / 查重 / 清分支**,見 [`../STATS.md`](../STATS.md) 產出統計總表。
 
@@ -74,6 +75,12 @@
 |---|---|---|
 | **C1 模組化走廊灰模 Bake → 驗接縫(Blender pipeline)** | [C1-blender-modular-bake-pipeline.md](C1-blender-modular-bake-pipeline.md) | ✅ 第一段:拼好整場 → 中性灰 #767676 → 合併 `_J` + BakeUV → 法線反面雙階段修復 → 固定 16 px/m 動態解析度 → Diffuse 純光影 bake → EXR + 自發光巡接縫;腳本 ×8 `tools/blender-modular-bake/` + 踩坑 ×11 + Gemini 勘誤(續篇:COMBINED / 地板分層待補) |
 | **C2 正式貼圖 → 單張 Combined Bake(古堡打光二版)** | [C2-blender-final-combined-bake.md](C2-blender-final-combined-bake.md) | ✅ 共用材質暫插 bake 節點 + 物件層預覽不動原材質;UV 用量 3%→Concave 重排、依實際 UV 面積算解析度(上限 8192,清晰度差 5 倍→1.15 倍);分批+當掉自動降級;Combined + 暫時相機(模組中央 1.7 m,Active Camera)解決反光發白/太黑;試算→正式、版本號續跑、TOGGLE 對照;腳本 ×6 `tools/blender-final-bake/` + 踩坑 ×12 + Gemini 勘誤 |
+
+## D 群 — 新模型 / 平台實測
+
+| 資產 | 紀錄 | 內容 |
+|---|---|---|
+| **D1 Nano Banana 3 不同平台測試:哥德牆面拆層** | [D1-nb3-platform-layer-split.md](D1-nb3-platform-layer-split.md) | ✅ Leonardo(NB2,不能拆)/ Flow 聊天代理 / Flow Image Extract(✂ 拆 ⅄ 合、Export flattened PNG)/ ⭐ Gemini app 四路線對照;Gemini 四輪指令迭代 → **T4 定版**(逐項點名 + 「跟原圖一樣、不要變得更 X」;強調特徵會被放大)+ 換圖模板 + 驗收 checklist;10 圖 |
 
 ## 固定公式(SOP)
 

@@ -2,6 +2,12 @@
 
 All notable changes to this skill are documented here.
 
+## [1.10.0] - 2026-12-11 — Gemini 拆層定版指令(案例 D1)
+
+- New §3.2.2: four Gemini layer-split rounds on the gothic wall (T1 one-liner → T4 final). Rules: name every element per layer + stacking order + "unlisted goes to background"; write colour as "same as original, don't get darker / more <hue> / more saturated / sharper" — asking to "keep" a hue or glow makes Gemini exaggerate it; size instructions are ignored (1024/2000). Reusable template, residual limits (redraw grain, brick layout), Gemini object layers verified as true-alpha webp. "改良版指令(待實跑)" replaced by pointer. Full record: `docs/asset-cases/D1-nb3-platform-layer-split.md` (new D group = model/platform tests).
+
+---
+
 ## [1.9.6] - 2026-12-11 — Flow 逐層匯出正解:只開一層 → Export flattened PNG
 
 - User found it: hide all other layers, Export → Export flattened PNG → full-canvas 512×512 transparent PNG with the object in place. Replaces the "Export pending" note and the Download PNG workaround; Download PNG now marked "don't use". Export scale dropdown (1x, maybe 2x/4x) pending. 2 screenshots.

@@ -16,7 +16,7 @@
 
 ## 命名慣例
 
-- `A*` = 資產拆解/去背案例;`B*` = 背景/模組生成管線案例;`C*` = 自動化 / DCC 腳本管線案例(附 `tools/` 腳本)
+- `A*` = 資產拆解/去背案例;`B*` = 背景/模組生成管線案例;`C*` = 自動化 / DCC 腳本管線案例(附 `tools/` 腳本);`D*` = 新模型 / 平台實測案例
 - 新案例:在 `docs/asset-cases/` 加 `<編號>-<slug>.md` 並更新索引表
 - 案例圖檔放 `docs/asset-cases/images/`,檔名前綴對應編號(如 `b1-*.png`)
 
@@ -68,6 +68,10 @@
   Concave 重排 + 實際 UV 面積算解析度(上限 8192)、分批自動降級、Combined + 暫時相機
   (模組中央眼高,Active Camera)治反光發白;腳本 `tools/blender-final-bake/`(地板分層 C3 待補)。
   使用者說「照 C2」「照 C1+C2」「Combined bake」「正式 bake」即指此 — 先讀檔再動手
+- **D1** — Nano Banana 3 不同平台測試(哥德牆面拆層):Leonardo(NB2 不能拆)/ Flow 聊天代理 /
+  Flow Image Extract(✂ 拆、⅄ 合、只開一層 Export flattened PNG)/ ⭐ **Gemini app**(拆資產首選);
+  Gemini 四輪迭代 → T4 定版指令 + 換圖模板。**教訓:結構靠逐項點名;顏色寫「跟原圖一樣、不要變得更 X」,
+  寫「保留 X 色調」會被放大**。使用者說「照 D1」「D1 拆層」「Gemini 拆層」「NB3 拆層模板」即指此 — 先讀檔再動手
 - **SOP 打光公式** — `docs/asset-cases/SOP-style-relight.md`:
   Phase 1 風格建檔(一次)→ Phase 2 場景重打光(重複)。
   使用者說「照打光公式」「打光公式」「風格建檔」即指此 SOP — 先讀檔再動手。
