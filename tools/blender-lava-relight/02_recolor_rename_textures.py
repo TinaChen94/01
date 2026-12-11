@@ -1,4 +1,4 @@
-# 02_recolor_rename_textures.py — 熔岩要塞打光預演:貼圖檔「改色 + 改名」並換掉場景連結
+# LAVA貼圖改色v2(02_recolor_rename_textures.py)— 熔岩要塞打光預演:貼圖檔「改色 + 改名」並換掉場景連結
 #
 # 做什麼:
 #   1) 讀 SRC_DIR 裡挑好的 Base_color / Emissive 貼圖
