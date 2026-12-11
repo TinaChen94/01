@@ -1,4 +1,4 @@
-# LAVA貼圖改色v2(02_recolor_rename_textures.py)— 熔岩要塞打光預演:貼圖檔「改色 + 改名」並換掉場景連結
+# LAVA貼圖改色_RELINKv3(02_recolor_rename_textures.py)— 熔岩要塞打光預演:貼圖檔「改色 + 改名」並換掉場景連結
 #
 # 做什麼:
 #   1) 讀 SRC_DIR 裡挑好的 Base_color / Emissive 貼圖
@@ -21,12 +21,12 @@ import os
 import glob
 import numpy as np
 
-MODE = "EXPORT"
+MODE = "RELINK"
 
 SRC_DIR = r"D:\00_DHF_STAR\03_\textures"
 OUT_DIR = r"D:\00_DHF_STAR\03_\textures_lava"
 SUFFIX = "_LAVA"
-OVERWRITE = True   # 改了色票再跑,要覆蓋舊的改色檔就 True
+OVERWRITE = False  # False = 沿用 textures_lava 已做好的圖(快);改了色票要重做才改 True
 
 # 檔名(不含副檔名): (目標 HEX(sRGB), 套用強度 0~1, 是否對齊平均亮度)
 # 石材 = B16 柱子去光母色票 #4D443A;鐵件 = B16 鐵件區間
@@ -133,20 +133,29 @@ def export():
 
 
 def relink(mapping):
-    n = 0
+    # mapping:原圖完整路徑 → 新檔;另備檔名對照,路徑寫法不同(相對/絕對、打包時的舊路徑)也抓得到
+    by_name = {os.path.basename(k): v for k, v in mapping.items()}
+    n, packed = 0, 0
     for img in bpy.data.images:
-        if not img.filepath:
+        if not img.filepath or img.get("lava_orig_path"):
             continue
         cur = os.path.normcase(os.path.abspath(bpy.path.abspath(img.filepath)))
-        if cur in mapping:
-            img["lava_orig_path"] = img.filepath
-            img.filepath = mapping[cur]
-            img.reload()
-            print(f"  ↪ {img.name} → {os.path.basename(mapping[cur])}")
-            n += 1
-    print(f"=== RELINK:{n} 張圖片已改指向改色檔。看 Rendered 確認後再 Ctrl+S(請確認是副本檔)===")
+        dst = mapping.get(cur) or by_name.get(os.path.basename(cur))
+        if not dst:
+            continue
+        img["lava_orig_path"] = img.filepath
+        img.filepath = dst
+        if img.packed_file:
+            # 打包在 .blend 裡的圖:改路徑沒用,要解除打包、改用新檔
+            img.unpack(method="USE_ORIGINAL")
+            packed += 1
+        img.reload()
+        print(f"  ↪ {img.name} → {os.path.basename(dst)}")
+        n += 1
+    print(f"=== RELINK:{n} 張圖片已改指向改色檔(其中 {packed} 張原本是打包的,已解除打包)===")
+    print("切 Rendered 確認後再 Ctrl+S(請確認是副本檔)")
     if n == 0:
-        print("  ⚠️ 0 張:場景裡的圖片路徑可能不是 SRC_DIR(例如複製過的資料夾),檢查 SRC_DIR。")
+        print("  ⚠️ 0 張:可能已經 RELINK 過(要重來先跑 BACK),或場景裡的貼圖檔名跟 TARGETS 不同。")
 
 
 def back():
