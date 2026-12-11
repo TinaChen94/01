@@ -1,4 +1,4 @@
-# LAVA貼圖改色_RELINKv3(02_recolor_rename_textures.py)— 熔岩要塞打光預演:貼圖檔「改色 + 改名」並換掉場景連結
+# LAVA貼圖改色_v4(02_recolor_rename_textures.py)— 熔岩要塞打光預演:貼圖「改色 + 改名」+ 一鍵切換原圖/熔岩色
 #
 # 做什麼:
 #   1) 讀 SRC_DIR 裡挑好的 Base_color / Emissive 貼圖
@@ -12,6 +12,7 @@
 #   ⚠️ 不要跟 01_tint_basecolor.py 同時開(會換兩次色);用了 01 就先跑它的 REMOVE。
 #
 # MODE:
+#   "TOGGLE"  ★ 預設:每按一次 Alt+P 切換一次(原圖 ⇄ 熔岩色),像材質預覽切換一樣
 #   "EXPORT"  只產生改色檔到 OUT_DIR,不動 .blend
 #   "RELINK"  產生(已存在就沿用)+ 場景圖片改指向新檔
 #   "BACK"    場景圖片改回原檔(新檔留在 OUT_DIR,不刪)
@@ -21,7 +22,7 @@ import os
 import glob
 import numpy as np
 
-MODE = "RELINK"
+MODE = "TOGGLE"
 
 SRC_DIR = r"D:\00_DHF_STAR\03_\textures"
 OUT_DIR = r"D:\00_DHF_STAR\03_\textures_lava"
@@ -170,11 +171,31 @@ def back():
     print(f"=== BACK:{n} 張圖片改回原檔 ===")
 
 
-if MODE == "EXPORT":
+def is_lava_on():
+    return any(img.get("lava_orig_path") for img in bpy.data.images)
+
+
+def redraw():
+    for win in bpy.context.window_manager.windows:
+        for area in win.screen.areas:
+            area.tag_redraw()
+
+
+if MODE == "TOGGLE":
+    if is_lava_on():
+        back()
+        print("\n>>> 現在:原圖(再按一次 Alt+P 切回熔岩色)")
+    else:
+        relink(export())
+        print("\n>>> 現在:熔岩色(再按一次 Alt+P 切回原圖)")
+    redraw()
+elif MODE == "EXPORT":
     export()
 elif MODE == "RELINK":
     relink(export())
+    redraw()
 elif MODE == "BACK":
     back()
+    redraw()
 else:
-    print("MODE 請填 EXPORT / RELINK / BACK")
+    print("MODE 請填 TOGGLE / EXPORT / RELINK / BACK")
